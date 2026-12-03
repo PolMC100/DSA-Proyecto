@@ -12,3 +12,6 @@ replay_pid*
 *.ipr
 *.iws
 /out/
+
+# Configuración local de la base de datos (contiene la contraseña)
+src/main/resources/db.properties

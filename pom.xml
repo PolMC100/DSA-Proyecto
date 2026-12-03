@@ -72,6 +72,12 @@
             <version>${log4j.version}</version>
             <scope>runtime</scope>
         </dependency>
+        <!-- Driver JDBC de MariaDB (misma versión que dsa-bd-prueba). -->
+        <dependency>
+            <groupId>org.mariadb.jdbc</groupId>
+            <artifactId>mariadb-java-client</artifactId>
+            <version>3.5.3</version>
+        </dependency>
         <dependency>
             <groupId>junit</groupId>
             <artifactId>junit</artifactId>
