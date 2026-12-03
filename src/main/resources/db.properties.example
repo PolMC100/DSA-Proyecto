@@ -1,0 +1,5 @@
+# Copia este fichero como db.properties y pon tus propios datos.
+# db.properties esta en el .gitignore: nunca subas la contrasena.
+db.url=jdbc:mariadb://localhost:3306/dsa
+db.user=dsa
+db.password=
