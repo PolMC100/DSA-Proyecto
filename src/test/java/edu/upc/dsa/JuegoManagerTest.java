@@ -268,6 +268,30 @@ public class JuegoManagerTest {
                 executor.shutdownNow();
             }
         }
+        //Test para la issue 69 de set y delate si un jugador esta en partida
+        @Test
+        public void actualizarYEliminarJugadorRespetaPartidasActivas() {
+            Jugador registrado = manager.registrarJugador("OBI", "1234");
+            String id = registrado.getIdJugador();
+
+            Jugador actualizado = manager.actualizarJugador(id, "BEN", "nuevaClave123");
+            Assert.assertEquals("BEN", actualizado.getNombre());
+            Assert.assertEquals(id, manager.autenticarJugador("OBI", "nuevaClave123").getIdJugador());
+
+            Assert.assertThrows(IllegalArgumentException.class, () -> manager.actualizarJugador(id, null, null));
+            Assert.assertThrows(IllegalArgumentException.class, () -> manager.actualizarJugador(id, "  ", null));
+            Assert.assertThrows(NoSuchElementException.class, () -> manager.actualizarJugador("nadie", "X", null));
+
+            Partida partida = manager.crearPartida(id, 1);
+            Assert.assertThrows(IllegalStateException.class, () -> manager.eliminarJugador(id));
+
+            manager.iniciarPartida(partida.getId());
+            Assert.assertThrows(IllegalStateException.class, () -> manager.eliminarJugador(id));
+
+            manager.finalizarPartida(partida.getId());
+            manager.eliminarJugador(id);
+            Assert.assertThrows(NoSuchElementException.class, () -> manager.getJugador(id));
+        }
     }
 
     public static class Catalogo {

@@ -80,6 +80,29 @@ public class JuegoService {
     @ApiResponses({@ApiResponse(code = 200, message = "Inventario del jugador"), @ApiResponse(code = 400, message = "Identificador inválido"), @ApiResponse(code = 404, message = "Jugador inexistente")})
     public Perfil getJugador(@PathParam("id") String id) { return Perfil.from(manager.getJugador(id)); }
 
+    @PUT
+    @Path("jugadores/{id}")
+    @ApiOperation(value = "Actualizar usuario o contraseña del jugador", response = Perfil.class)
+    @ApiResponses({@ApiResponse(code = 200, message = "Perfil actualizado"),
+            @ApiResponse(code = 400, message = "Datos inválidos"), @ApiResponse(code = 404, message = "Jugador inexistente")})
+    public Perfil actualizarJugador(@PathParam("id") String id, ActualizarPerfil datos) {
+        if (datos == null) throw new IllegalArgumentException("Hacen falta los datos a actualizar");
+        return Perfil.from(manager.actualizarJugador(id, datos.getNombre(), datos.getPassword()));
+    }
+
+    @DELETE
+    @Path("jugadores/{id}")
+    @ApiOperation(value = "Dar de baja un jugador")
+    @ApiResponses({@ApiResponse(code = 204, message = "Jugador eliminado"),
+            @ApiResponse(code = 400, message = "Identificador inválido"),
+            @ApiResponse(code = 404, message = "Jugador inexistente"),
+            @ApiResponse(code = 409, message = "El jugador participa en una partida activa")}) //Se comprueva que no se este en partida antes de eliminar
+    public Response eliminarJugador(@PathParam("id") String id) {
+        manager.eliminarJugador(id);
+        return Response.noContent().build();
+    }
+
+
     @GET
     @Path("jugadores/{id}/inventario")
     @ApiOperation(value = "Consultar inventario", response = ContenidoInventario.class)
@@ -235,6 +258,25 @@ public class JuegoService {
         public String getPassword() { return password; }
         public void setPassword(String password) { this.password = password; }
     }
+
+    @ApiModel(description = "Datos modificables del perfil del jugador")
+    public static class ActualizarPerfil {
+        @ApiModelProperty(example = "NuevoNombre")
+        private String nombre;
+        @ApiModelProperty(example = "NuevaPass1!")
+        private String password;
+
+        public ActualizarPerfil() { }
+        public ActualizarPerfil(String nombre, String password) {
+            this.nombre = nombre;
+            this.password = password;
+        }
+        public String getNombre() { return nombre; }
+        public void setNombre(String nombre) { this.nombre = nombre; }
+        public String getPassword() { return password; }
+        public void setPassword(String password) { this.password = password; }
+    }
+
 
     @ApiModel(description = "Perfil del jugador")
     public static class Perfil {

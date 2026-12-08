@@ -12,6 +12,10 @@ public interface JuegoManager {
     Jugador autenticarJugador(String usuario, String password);
     Jugador registrarJugador(String id, String nombre, boolean bot);
     Jugador getJugador(String id);
+    //ISSUE 69.poder modificar pass y nombre y borrarte usuario
+    Jugador actualizarJugador(String id, String nombre, String password);
+    void eliminarJugador(String id);
+    //FIN ISSUE 69
     List<Jugador> getJugadores();
     boolean existeJugadorHumano(String id);
     void sumarExperienciaYCreditos(String id, int experiencia, int creditos);

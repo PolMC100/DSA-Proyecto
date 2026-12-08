@@ -95,6 +95,40 @@ public class JuegoManagerImpl implements JuegoManager {
     @Override
     public synchronized Jugador getJugador(String id) { return new Jugador(buscarJugador(id)); }
 
+    //ISSUE 69, primero se valida el usuario y pass por si no se valida bien no quedarse pillado.
+    @Override
+    public synchronized Jugador actualizarJugador(String id, String nombre, String password) {
+        Jugador jugador = buscarJugador(id);
+        if (nombre == null && password == null) {
+            throw new IllegalArgumentException("Hace falta indicar usuario o contraseña");
+        }
+        if (nombre != null) {
+            validarTexto(nombre, "nombre");
+        }
+        if (password != null) {
+            if (jugador.isBot()) throw new IllegalArgumentException("Un bot no puede tener contraseña");
+            validarTexto(password, "contraseña");
+        }
+        if (nombre != null) jugador.setNombre(nombre.trim());
+        if (password != null) jugador.setPassword(password);
+        LOGGER.info("Jugador actualizado: {}", id);
+        return new Jugador(jugador);
+    }
+
+    @Override
+    public synchronized void eliminarJugador(String id) {
+        buscarJugador(id);
+        for (Partida partida : partidas.values()) {
+            actualizarTiempo(partida);
+            if (partida.getEstado() != Estado.FINALIZADA && partida.buscarParticipante(id) != null) {
+                throw new IllegalStateException("El jugador tiene una partida activa");
+            }
+        }
+        jugadores.remove(id);
+        recompensasPagadas.values().forEach(pagados -> pagados.remove(id));
+        LOGGER.info("Jugador eliminado: {}", id);
+    }
+
     @Override
     public synchronized List<Jugador> getJugadores() {
         return new ArrayList<>(jugadores.values().stream().map(Jugador::new).toList());

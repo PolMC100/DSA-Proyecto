@@ -455,7 +455,7 @@ public class JuegoServiceTest {
                 assertEquals(100, trasCierre.getExperiencia());
                 assertEquals(60, trasCierre.getCreditos());
 
-                // 4 reintentos HTTP simultáneos de recompensas: todos devuelven 200 sin duplicar saldo
+                //  4 reintentos HTTP simultáneos de recompensas: todos devuelven 200 sin duplicar saldo
                 CountDownLatch salidaRecompensas = new CountDownLatch(1);
                 List<Callable<Boolean>> tareasRecompensa = new ArrayList<>();
                 for (int i = 0; i < hilos; i++) {
@@ -603,6 +603,7 @@ public class JuegoServiceTest {
                 Assert.assertEquals(70, dto.getCreditos());
             }
         }
+
         @Test
         public void listarJugadoresConDatosDePruebaDevuelveTodosLosPerfiles() {
             manager.cargarDatosPrueba();
@@ -618,6 +619,59 @@ public class JuegoServiceTest {
                     }
                 }
                 assertTrue(encontradoTester);
+            }
+        }
+
+        @Test
+        public void putYDeleteDeJugadoresFuncionanYValidanErrores() {
+            Credenciales registro = new Credenciales();
+            registro.setUsuario("OBI");
+            registro.setPassword("1234");
+
+            String id;
+            try (Response r = client.target(target.getUri().resolve("/dsaApp/auth/register"))
+                    .request().post(Entity.json(registro))) {
+                assertEquals(201, r.getStatus());
+                id = r.readEntity(Perfil.class).getId();
+            }
+
+            try (Response r = target.path(id).request().put(Entity.json(new ActualizarPerfil("BEN", "5678")))) {
+                assertEquals(200, r.getStatus());
+                Perfil actualizado = r.readEntity(Perfil.class);
+                assertEquals("BEN", actualizado.getNombre());
+                assertFalse(r.getHeaders().containsKey("password"));
+            }
+
+            Credenciales loginNuevo = new Credenciales();
+            loginNuevo.setUsuario("OBI");
+            loginNuevo.setPassword("5678");
+            try (Response r = client.target(target.getUri().resolve("/dsaApp/auth/login"))
+                    .request().post(Entity.json(loginNuevo))) {
+                assertEquals(200, r.getStatus());
+            }
+
+            try (Response r = target.path(id).request().put(Entity.json(new ActualizarPerfil(null, null)))) {
+                assertEquals(400, r.getStatus());
+            }
+
+            try (Response r = target.path("no-existe").request().put(Entity.json(new ActualizarPerfil("X", null)))) {
+                assertEquals(404, r.getStatus());
+            }
+
+            Partida partida = manager.crearPartida(id, 1);
+            try (Response r = target.path(id).request().delete()) {
+                assertEquals(409, r.getStatus());
+            }
+
+            manager.iniciarPartida(partida.getId());
+            manager.finalizarPartida(partida.getId());
+
+            try (Response r = target.path(id).request().delete()) {
+                assertEquals(204, r.getStatus());
+            }
+
+            try (Response r = target.path(id).request().get()) {
+                assertEquals(404, r.getStatus());
             }
         }
     }
