@@ -249,7 +249,7 @@ public class JuegoService {
     public static class Credenciales {
         @ApiModelProperty(example = "jugador1", required= true)
         private String usuario;
-        @ApiModelProperty(example = "1234", required = true)
+        @ApiModelProperty(example = "Password1!", required = true)
         private String password;
 
         public Credenciales() { }

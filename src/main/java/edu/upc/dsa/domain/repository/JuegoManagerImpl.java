@@ -70,8 +70,19 @@ public class JuegoManagerImpl implements JuegoManager {
         if (usuario.trim().length() < 3 || usuario.trim().length() > 30) {
             throw new IllegalArgumentException("El usuario debe tener entre 3 y 30 caracteres");
         }
-        validarTexto(password, "contraseña");
+        validarPassword(password);
         return usuario.trim().toLowerCase(Locale.ROOT);
+    }
+    private static void validarPassword(String password) {
+        validarTexto(password, "contraseña");
+        if (password.length() < 8) {
+            throw new IllegalArgumentException("La contraseña debe tener al menos 8 caracteres");
+        }
+        boolean tieneSimbolo = password.chars()
+                .anyMatch(c -> !Character.isLetterOrDigit(c) && !Character.isWhitespace(c));
+        if (!tieneSimbolo) {
+            throw new IllegalArgumentException("La contraseña debe incluir al menos un símbolo");
+        }
     }
 
     @Override
@@ -107,7 +118,7 @@ public class JuegoManagerImpl implements JuegoManager {
         }
         if (password != null) {
             if (jugador.isBot()) throw new IllegalArgumentException("Un bot no puede tener contraseña");
-            validarTexto(password, "contraseña");
+            validarPassword(password);
         }
         if (nombre != null) jugador.setNombre(nombre.trim());
         if (password != null) jugador.setPassword(password);
@@ -487,9 +498,9 @@ public class JuegoManagerImpl implements JuegoManager {
     @Override
     public synchronized void cargarDatosPrueba() {
         limpiar();
-        Jugador tester = registrarJugador("tester", "1234"); // usuario y contrseña creados anteriormente
+        Jugador tester = registrarJugador("tester", "Tester123!"); // usuario y contrseña creados anteriormente
         sumarExperienciaYCreditos(tester.getIdJugador(), 500, 20000);
-        registrarJugador("invitado", "1234"); // Segundo usuario de prueba
+        registrarJugador("invitado", "Tester123!"); // Segundo usuario de prueba
         crearPartida(tester.getIdJugador(), 3);
     }
 }

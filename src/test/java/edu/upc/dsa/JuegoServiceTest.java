@@ -66,14 +66,14 @@ public class JuegoServiceTest {
         @Test
         public void registroYLoginDevuelvenElMismoJugadorParaLaTienda() {
             String id;
-            try (Response response = post("auth/register", credenciales("Tester", "1234"))) {
+            try (Response response = post("auth/register", credenciales("Tester", "Password123!"))) {
                 assertEquals(201, response.getStatus());
                 assertEquals("no-store", response.getHeaderString("Cache-Control"));
                 String json = response.readEntity(String.class);
                 assertFalse(json.contains("password"));
-                assertFalse(json.contains("\"1234\""));
+                assertFalse(json.contains("\"Password123!\""));
             }
-            try (Response response = post("auth/login", credenciales(" tester ", "1234"))) {
+            try (Response response = post("auth/login", credenciales(" tester ", "Password123!"))) {
                 assertEquals(200, response.getStatus());
                 Perfil perfil = response.readEntity(Perfil.class);
                 id = perfil.getId();
@@ -83,7 +83,7 @@ public class JuegoServiceTest {
                 assertEquals(0, perfil.getCreditos());
             }
             JuegoManagerImpl.getInstance().sumarExperienciaYCreditos(id, 0, 300);
-            try (Response response = post("auth/login", credenciales("TESTER", "1234"))) {
+            try (Response response = post("auth/login", credenciales("TESTER", "Password123!"))) {
                 Perfil perfil = response.readEntity(Perfil.class);
                 assertEquals(id, perfil.getId());
                 assertEquals(300, perfil.getCreditos());
@@ -95,24 +95,26 @@ public class JuegoServiceTest {
 
         @Test
         public void registroDuplicadoYLoginIncorrectoSeRechazan() {
-            postStatus("auth/register", credenciales("Tester", "password123"), 201);
-            postStatus("auth/register", credenciales(" tester ", "otraPassword"), 409);
-            postStatus("auth/login", credenciales("Tester", "password456"), 401);
-            postStatus("auth/login", credenciales("NoExiste", "password123"), 401);
+            postStatus("auth/register", credenciales("Tester", "Password123!"), 201);
+            postStatus("auth/register", credenciales(" tester ", "OtraPass123!"), 409);
+            postStatus("auth/login", credenciales("Tester", "Password456!"), 401);
+            postStatus("auth/login", credenciales("NoExiste", "Password123!"), 401);
             assertEquals(1, JuegoManagerImpl.getInstance().getJugadores().size());
             JuegoManagerImpl.getInstance().limpiar();
-            postStatus("auth/login", credenciales("Tester", "password123"), 401);
+            postStatus("auth/login", credenciales("Tester", "Password123!"), 401);
         }
 
         @Test
         public void credencialesIncompletasNoCreanJugadores() {
             for (String ruta : new String[]{"auth/register", "auth/login"}) {
                 postStatus(ruta, "null", 400);
-                postStatus(ruta, credenciales(null, "password123"), 400);
-                postStatus(ruta, credenciales("ab", "password123"), 400);
+                postStatus(ruta, credenciales(null, "Password123!"), 400);
+                postStatus(ruta, credenciales("ab", "Password123!"), 400);
                 postStatus(ruta, credenciales("Tester", null), 400);
                 postStatus(ruta, credenciales("Tester", ""), 400);
                 postStatus(ruta, credenciales("Tester", "   "), 400);
+                postStatus(ruta, credenciales("Tester", "Abc123!"), 400);
+                postStatus(ruta, credenciales("Tester", "Password123"), 400);
             }
             assertTrue(JuegoManagerImpl.getInstance().getJugadores().isEmpty());
         }
@@ -190,7 +192,7 @@ public class JuegoServiceTest {
         public void flujoCompletoOrdenExactoCatalogoCompraPartidaYMarcador() {
             // 1. Crear jugador (registro + login) y comprobar saldo inicial 0
             String jugadorId;
-            try (Response response = post("auth/register", credenciales("Azahara", "1234"))) {
+            try (Response response = post("auth/register", credenciales("Azahara", "Password123!"))) {
                 assertEquals(201, response.getStatus());
                 Perfil creado = response.readEntity(Perfil.class);
                 jugadorId = creado.getId();
@@ -198,7 +200,7 @@ public class JuegoServiceTest {
                 assertEquals(1, creado.getNivel());
                 assertEquals(0, creado.getCreditos());
             }
-            try (Response response = post("auth/login", credenciales("Azahara", "1234"))) {
+            try (Response response = post("auth/login", credenciales("Azahara", "Password123!"))) {
                 assertEquals(200, response.getStatus());
                 assertEquals(jugadorId, response.readEntity(Perfil.class).getId());
             }
@@ -626,7 +628,7 @@ public class JuegoServiceTest {
         public void putYDeleteDeJugadoresFuncionanYValidanErrores() {
             Credenciales registro = new Credenciales();
             registro.setUsuario("OBI");
-            registro.setPassword("1234");
+            registro.setPassword("Clave123!");
 
             String id;
             try (Response r = client.target(target.getUri().resolve("/dsaApp/auth/register"))
@@ -635,7 +637,7 @@ public class JuegoServiceTest {
                 id = r.readEntity(Perfil.class).getId();
             }
 
-            try (Response r = target.path(id).request().put(Entity.json(new ActualizarPerfil("BEN", "5678")))) {
+            try (Response r = target.path(id).request().put(Entity.json(new ActualizarPerfil("BEN", "NuevaClave123!")))) {
                 assertEquals(200, r.getStatus());
                 Perfil actualizado = r.readEntity(Perfil.class);
                 assertEquals("BEN", actualizado.getNombre());
@@ -644,7 +646,7 @@ public class JuegoServiceTest {
 
             Credenciales loginNuevo = new Credenciales();
             loginNuevo.setUsuario("OBI");
-            loginNuevo.setPassword("5678");
+            loginNuevo.setPassword("NuevaClave123!");
             try (Response r = client.target(target.getUri().resolve("/dsaApp/auth/login"))
                     .request().post(Entity.json(loginNuevo))) {
                 assertEquals(200, r.getStatus());

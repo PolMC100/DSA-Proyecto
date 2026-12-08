@@ -45,17 +45,17 @@ public class JuegoManagerTest {
 
         @Test
         public void credencialesDelJugadorSeConservanSinExponerElEstadoInterno() {
-            Jugador registrado = manager.registrarJugador(" Tester ", "password123");
+            Jugador registrado = manager.registrarJugador(" Tester ", "Password123!");
             String id = registrado.getIdJugador();
             Assert.assertEquals("tester", registrado.getUsuario());
-            Assert.assertEquals("password123", manager.getJugador(id).getPassword());
+            Assert.assertEquals("Password123!", manager.getJugador(id).getPassword());
             Assert.assertTrue(manager.getJugadores().stream()
                     .anyMatch(jugador -> "tester".equals(jugador.getUsuario())));
             registrado.setUsuario("otro");
-            registrado.setPassword("otraPassword");
-            Assert.assertEquals(id, manager.autenticarJugador("TESTER", "password123").getIdJugador());
-            Assert.assertThrows(SecurityException.class, () -> manager.autenticarJugador("tester", "otraPassword"));
-            Assert.assertThrows(SecurityException.class, () -> manager.autenticarJugador("otro", "otraPassword"));
+            registrado.setPassword("otraPass123!");
+            Assert.assertEquals(id, manager.autenticarJugador("TESTER", "Password123!").getIdJugador());
+            Assert.assertThrows(SecurityException.class, () -> manager.autenticarJugador("tester", "OtraPass123!"));
+            Assert.assertThrows(SecurityException.class, () -> manager.autenticarJugador("otro", "OtraPass123!"));
             Assert.assertNull(manager.getJugador("cristian").getPassword());
         }
 
@@ -271,12 +271,12 @@ public class JuegoManagerTest {
         //Test para la issue 69 de set y delate si un jugador esta en partida
         @Test
         public void actualizarYEliminarJugadorRespetaPartidasActivas() {
-            Jugador registrado = manager.registrarJugador("OBI", "1234");
+            Jugador registrado = manager.registrarJugador("OBI", "Clave123!");
             String id = registrado.getIdJugador();
 
-            Jugador actualizado = manager.actualizarJugador(id, "BEN", "nuevaClave123");
+            Jugador actualizado = manager.actualizarJugador(id, "BEN", "nuevaClave123!");
             Assert.assertEquals("BEN", actualizado.getNombre());
-            Assert.assertEquals(id, manager.autenticarJugador("OBI", "nuevaClave123").getIdJugador());
+            Assert.assertEquals(id, manager.autenticarJugador("OBI", "nuevaClave123!").getIdJugador());
 
             Assert.assertThrows(IllegalArgumentException.class, () -> manager.actualizarJugador(id, null, null));
             Assert.assertThrows(IllegalArgumentException.class, () -> manager.actualizarJugador(id, "  ", null));
@@ -291,6 +291,18 @@ public class JuegoManagerTest {
             manager.finalizarPartida(partida.getId());
             manager.eliminarJugador(id);
             Assert.assertThrows(NoSuchElementException.class, () -> manager.getJugador(id));
+        }
+        @Test
+        public void validarContrasenaExigeOchoCaracteresYUnSimbolo() {
+            Assert.assertThrows(IllegalArgumentException.class, () -> manager.registrarJugador("user1", "Abc123!"));
+            Assert.assertThrows(IllegalArgumentException.class, () -> manager.registrarJugador("user1", "Password123"));
+            Assert.assertThrows(IllegalArgumentException.class, () -> manager.registrarJugador("user1", "Password 123"));
+
+            Jugador j = manager.registrarJugador("user1", "Password123!");
+            Assert.assertThrows(IllegalArgumentException.class,
+                    () -> manager.actualizarJugador(j.getIdJugador(), null, "corta!"));
+            Assert.assertThrows(IllegalArgumentException.class,
+                    () -> manager.actualizarJugador(j.getIdJugador(), null, "SinSimbolo123"));
         }
     }
 
