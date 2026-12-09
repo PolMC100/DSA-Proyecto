@@ -25,7 +25,6 @@ public class JuegoManagerImpl implements JuegoManager {
     private final Map<String, Set<String>> recompensasPagadas = new HashMap<>();
     private final LongSupplier reloj;
     private int experienciaPorNivel = 100;
-    private long contadorPartidas;
 
     public JuegoManagerImpl() { this(System::currentTimeMillis); }
 
@@ -313,7 +312,8 @@ public class JuegoManagerImpl implements JuegoManager {
         if (bots < 0) throw new IllegalArgumentException("El número de bots debe ser >= 0");
         if (bots >= Partida.MAX_PARTICIPANTES) throw new IllegalStateException("Máximo diez participantes");
         if (!existeJugadorHumano(humano)) throw new NoSuchElementException("No existe el jugador humano " + humano);
-        Partida partida = new Partida("P" + ++contadorPartidas, humano);
+        // UUID aleatorio: los ids correlativos (P1, P2...) eran predecibles (issue #53).
+        Partida partida = new Partida(UUID.randomUUID().toString(), humano);
         partida.addParticipante(new Participante(humano, false));
         int indice = 1;
         for (int i = 0; i < bots; i++) {
