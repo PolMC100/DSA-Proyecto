@@ -17,16 +17,22 @@ import java.net.URI;
 
 public final class Main {
     private static final Logger LOGGER = LogManager.getLogger(Main.class);
-    public static final String BASE_URI = "http://localhost:8080/dsaApp/";
+    /** URL por defecto; la real se lee de server.properties (ver {@link Configuracion}). */
+    public static final String BASE_URI = Configuracion.BASE_URI_POR_DEFECTO;
 
     private Main() {
     }
 
     public static HttpServer startServer() throws IOException {
-        return startServer(URI.create(BASE_URI));
+        return startServer(Configuracion.cargar());
     }
 
     public static HttpServer startServer(URI uri) throws IOException {
+        return startServer(new Configuracion(uri, null, "http"));
+    }
+
+    public static HttpServer startServer(Configuracion conf) throws IOException {
+        URI uri = conf.getBaseUri();
         ResourceConfig config = new ResourceConfig().packages("edu.upc.dsa.services")
                 .register(MyExceptionMapper.class)
                 .register(MoxyJsonFeature.class)
@@ -43,9 +49,9 @@ public final class Main {
             server.start();
             int port = server.getListeners().iterator().next().getPort();
             BeanConfig swagger = new BeanConfig();
-            swagger.setHost(uri.getHost() + ":" + port);
+            swagger.setHost(conf.swaggerHost(port));
             swagger.setBasePath(uri.getPath().replaceAll("/$", ""));
-            swagger.setSchemes(new String[]{"http"});
+            swagger.setSchemes(new String[]{conf.getSwaggerScheme()});
             swagger.setResourcePackage("edu.upc.dsa.services");
             swagger.setTitle("DSA-Proyecto API");
             swagger.setDescription("API del shooter del aula de DSA");
@@ -57,7 +63,7 @@ public final class Main {
                     .initConfig(swagger.getSwagger()).initScanner();
 
             LOGGER.info("Servidor iniciado en http://{}:{}{}", uri.getHost(), port, uri.getPath());
-            LOGGER.info("Swagger UI: http://{}:{}/swagger/", uri.getHost(), port);
+            LOGGER.info("Swagger UI: {}://{}/swagger/", conf.getSwaggerScheme(), conf.swaggerHost(port));
             return server;
         } catch (IOException | RuntimeException e) {
             server.shutdownNow();

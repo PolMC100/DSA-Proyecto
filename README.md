@@ -18,6 +18,19 @@ mvn exec:java
 - Swagger UI: `http://localhost:8080/swagger/`
 - Para detener el servidor, pulsar Enter o Ctrl+C.
 
+### Configuración del servidor y despliegue
+
+La URL donde escucha el servidor y el host de Swagger se leen de `server.properties`
+en la raíz del repo (no se sube a git). Copia `server.properties.example` y ajústalo.
+Sin fichero, el servidor escucha en `http://0.0.0.0:8080/dsaApp/`. En la máquina del
+grupo pon `swagger.host=dsaN.upc.edu` y `swagger.scheme=https`.
+
+### Base de datos
+
+`sql/schema.sql` crea la BD `dsa`, el usuario `dsa` (no root) y la tabla `usuarios`:
+`sudo mariadb < sql/schema.sql`. La conexión se configura copiando
+`src/main/resources/db.properties.example` como `db.properties`.
+
 Los datos se conservan en memoria durante la ejecución. Las pruebas HTTP utilizan
 puertos libres y cierran sus clientes y servidores. Las pruebas de catálogo y
 compras crean gestores independientes para evitar compartir datos entre casos.
