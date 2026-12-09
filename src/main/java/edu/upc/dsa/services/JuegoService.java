@@ -1,5 +1,6 @@
 package edu.upc.dsa.services;
 
+import edu.upc.dsa.db.RegistroBD;
 import edu.upc.dsa.domain.models.*;
 import edu.upc.dsa.domain.models.Partida.Estado;
 import edu.upc.dsa.domain.repository.JuegoManager;
@@ -31,7 +32,10 @@ public class JuegoService {
     @ApiResponses({@ApiResponse(code = 201, message = "Jugador registrado"), @ApiResponse(code = 400, message = "Credenciales inválidas"), @ApiResponse(code = 409, message = "Usuario duplicado")})
     public Response registrarJugador(Credenciales datos) {
         if (datos == null) throw new IllegalArgumentException("Hacen falta usuario y contraseña");
-        return Response.status(201).entity(Perfil.from(manager.registrarJugador(datos.getUsuario(), datos.getPassword())))
+        Jugador jugador = manager.registrarJugador(datos.getUsuario(), datos.getPassword());
+        // Issue #50: además de en memoria, se guarda en MariaDB (si la BD no está, solo avisa en el log).
+        RegistroBD.guardarJugador(jugador.getIdJugador(), jugador.getNombre(), datos.getPassword());
+        return Response.status(201).entity(Perfil.from(jugador))
                 .header("Cache-Control", "no-store").build();
     }
 

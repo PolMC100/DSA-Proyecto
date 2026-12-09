@@ -21,13 +21,14 @@ USE dsa;
 -- Tabla de usuarios registrados.
 -- id: UUID generado en Java (36 caracteres). No usamos un entero autoincremental
 --     porque el profesor avisó de que los ids correlativos (1, 2, 3...) son predecibles.
--- email: único, así no se puede registrar dos veces la misma cuenta.
+-- email: opcional (el registro de la app solo pide usuario y contraseña), pero único si se pone.
+-- password: hash PBKDF2 con sal, nunca la contraseña en claro.
 CREATE TABLE IF NOT EXISTS usuarios (
-  id         VARCHAR(36)  NOT NULL,
-  nombre     VARCHAR(50)  NOT NULL,
-  email      VARCHAR(100) NOT NULL,
-  password   VARCHAR(255) NOT NULL,
-  creado_en  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  id              VARCHAR(64)  NOT NULL,
+  nombre          VARCHAR(100) NOT NULL,
+  email           VARCHAR(150) NULL,
+  password        VARCHAR(255) NOT NULL,
+  fecha_registro  TIMESTAMP    NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uk_usuarios_email (email)
 ) ENGINE = InnoDB;
