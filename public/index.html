@@ -3,56 +3,356 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Acceso de jugadores</title>
+    <title>Login</title>
+    <script>
+        if (localStorage.getItem('jugadorId')) {
+            window.location.replace('/tienda.html');
+        }
+    </script>
+    <style>
+        :root {
+            --classroom-wall: #e2e8f0;
+            --classroom-grid: #cbd5e1;
+            --chalkboard-green: #264d36;
+            --chalkboard-border: #8c5828;
+            --team-yellow: #facc15;
+            --team-yellow-dark: #ca8a04;
+            --team-purple: #7c3aed;
+            --team-purple-dark: #5b21b6;
+            --hp-green: #22c55e;
+            --hp-green-dark: #15803d;
+            --hud-dark: #1e293b;
+            --ink-dark: #0f172a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--classroom-wall);
+            /* Patrón de baldosas/cuadrícula del aula */
+            background-image:
+                    linear-gradient(to right, var(--classroom-grid) 2px, transparent 2px),
+                    linear-gradient(to bottom, var(--classroom-grid) 2px, transparent 2px);
+            background-size: 48px 48px;
+            color: var(--ink-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem 1rem;
+        }
+
+
+        .hud-room {
+            padding: 0 0.65rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.95rem;
+            color: #f8fafc;
+        }
+
+        /* Cabecera estilo Pizarra de Clase */
+        .chalkboard-header {
+            background-color: var(--chalkboard-green);
+            border: 8px solid var(--chalkboard-border);
+            border-radius: 0.75rem;
+            padding: 1.25rem 2.5rem;
+            text-align: center;
+            color: #f8fafc;
+            box-shadow: 0 8px 0 rgba(15, 23, 42, 0.25), inset 0 0 20px rgba(0, 0, 0, 0.35);
+            margin-bottom: 2rem;
+            max-width: 840px;
+            width: 100%;
+            position: relative;
+        }
+
+        .chalkboard-header h1 {
+            font-size: 2rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4);
+            margin-bottom: 0.35rem;
+        }
+
+        .chalkboard-header p {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+            color: #dcfce7;
+            font-size: 1rem;
+            opacity: 0.95;
+        }
+
+        /* Contenedor de tarjetas */
+        .auth-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 2rem;
+            width: 100%;
+            max-width: 840px;
+        }
+
+        /* Tarjetas estilo bloques / inventario */
+        .card {
+            background-color: #ffffff;
+            border: 4px solid var(--ink-dark);
+            border-radius: 0.85rem;
+            padding: 1.75rem;
+            box-shadow: 0 8px 0 var(--ink-dark);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 3px solid #e2e8f0;
+        }
+
+        h2 {
+            font-size: 1.3rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: var(--ink-dark);
+        }
+
+        .tag-slot {
+            background: var(--hud-dark);
+            color: #f8fafc;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 0.2rem 0.55rem;
+            border-radius: 0.35rem;
+            font-family: ui-monospace, monospace;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.1rem;
+            flex: 1;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #334155;
+            letter-spacing: 0.03em;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.7rem 0.9rem;
+            background-color: #f8fafc;
+            border: 3px solid #94a3b8;
+            border-radius: 0.5rem;
+            color: var(--ink-dark);
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.15s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--ink-dark);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.45);
+        }
+
+        /* Botones estilo Arcade / Roblox 3D */
+        button {
+            margin-top: auto;
+            padding: 0.85rem 1.25rem;
+            border: 3px solid var(--ink-dark);
+            border-radius: 0.55rem;
+            font-size: 1rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            transition: transform 0.08s, box-shadow 0.08s, filter 0.15s;
+        }
+
+        button:hover {
+            filter: brightness(1.05);
+        }
+
+        button:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 var(--ink-dark) !important;
+        }
+
+        #login-form button {
+            background-color: var(--team-yellow);
+            color: var(--ink-dark);
+            box-shadow: 0 4px 0 var(--team-yellow-dark);
+        }
+
+        #register-form button {
+            background-color: var(--hp-green);
+            color: #ffffff;
+            text-shadow: 1px 1px 0 var(--ink-dark);
+            box-shadow: 0 4px 0 var(--hp-green-dark);
+        }
+
+        /* Consola de estado estilo Killfeed / Notificación HUD */
+        pre {
+            margin-top: 0.5rem;
+            padding: 0.75rem;
+            background-color: var(--hud-dark);
+            border: 2px solid var(--ink-dark);
+            border-radius: 0.45rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.8rem;
+            color: #facc15;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        pre.success {
+            color: #86efac;
+            border-color: #22c55e;
+        }
+
+        pre.error {
+            color: #fca5a5;
+            border-color: #ef4444;
+        }
+
+        pre:empty {
+            display: none;
+        }
+    </style>
 </head>
 <body>
-<h1>Jugadores</h1>
 
-<h2>Iniciar sesión</h2>
-<form id="login-form" action="/dsaApp/auth/login" method="post">
-    <div>
-        <label for="login-usuario">Usuario</label>
-        <input id="login-usuario" name="usuario" minlength="3" maxlength="30" required>
-    </div>
-    <div>
-        <label for="login-password">Contraseña</label>
-        <input id="login-password" name="password" type="password"  required>
-    </div>
-    <button type="submit">Iniciar sesión</button>
-    <pre aria-live="polite"></pre>
-</form>
+<header class="chalkboard-header">
+    <h1>DSAShooter</h1>
+    <p>Equipa tu boli, entra al aula y domina el recreo</p>
+</header>
 
-<h2>Registrarse</h2>
-<form id="register-form" action="/dsaApp/auth/register" method="post">
-    <div>
-        <label for="register-usuario">Usuario</label>
-        <input id="register-usuario" name="usuario"  minlength="3" maxlength="30" required>
-    </div>
-    <div>
-        <label for="register-password">Contraseña</label>
-        <input id="register-password" name="password" type="password"  required>
-    </div>
-    <button type="submit">Registrar jugador</button>
-    <pre aria-live="polite"></pre>
-</form>
+<main class="auth-container">
+    <section class="card">
+        <div class="card-header">
+            <h2>Iniciar sesión</h2>
+            <span class="tag-slot">[1] ENTRAR</span>
+        </div>
+        <form id="login-form" action="/dsaApp/auth/login" method="post">
+            <div class="form-group">
+                <label for="login-usuario">Jugador</label>
+                <input id="login-usuario" name="usuario" placeholder="Ej. Sacapuntas99" minlength="3" maxlength="30" required>
+            </div>
+            <div class="form-group">
+                <label for="login-password">Contraseña</label>
+                <input id="login-password" name="password" type="password" placeholder="••••••••" required>
+            </div>
+            <button type="submit">Saltar a la partida</button>
+            <pre aria-live="polite"></pre>
+        </form>
+    </section>
+
+    <section class="card">
+        <div class="card-header">
+            <h2>Registrarse</h2>
+            <span class="tag-slot">[2] NUEVO</span>
+        </div>
+        <form id="register-form" action="/dsaApp/auth/register" method="post">
+            <div class="form-group">
+                <label for="register-usuario">Nuevo Jugador</label>
+                <input id="register-usuario" name="usuario" placeholder="3 - 30 caracteres" minlength="3" maxlength="30" required>
+            </div>
+            <div class="form-group">
+                <label for="register-password">Contraseña</label>
+                <input id="register-password" name="password" type="password" placeholder="••••••••" required>
+            </div>
+            <div class="form-group">
+                <label for="register-password-confirm">Repetir contraseña</label>
+                <input id="register-password-confirm" name="confirmPassword" type="password" placeholder="••••••••" required>
+            </div>
+            <button type="submit">Darme de alta</button>
+            <pre aria-live="polite"></pre>
+        </form>
+    </section>
+</main>
 
 <script>
+    function extraerMensajeError(data, status) {
+        const fallback = `Error en la solicitud (${status}).`;
+        if (!data) return fallback;
+        if (typeof data === 'string') return data;
+        if (typeof data === 'object') {
+            return data.mensaje || data.message || data.error || data.detalle || fallback;
+        }
+        return fallback;
+    }
+
     document.querySelectorAll('form').forEach(form => {
         form.addEventListener('submit', async event => {
             event.preventDefault();
             const resultado = form.querySelector('pre');
+            resultado.classList.remove('error', 'success');
+
+            const datos = Object.fromEntries(new FormData(form));
+
+            // Validar que ambas contraseñas coincidan en el registro
+            if (form.id === 'register-form') {
+                if (datos.password !== datos.confirmPassword) {
+                    resultado.classList.add('error');
+                    resultado.textContent = 'Error: Las contraseñas no coinciden.';
+                    return;
+                }
+                // Eliminamos confirmPassword para enviar al servidor exactamente { usuario, password }
+                delete datos.confirmPassword;
+            }
+
             try {
                 const response = await fetch(form.action, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(Object.fromEntries(new FormData(form)))
+                    body: JSON.stringify(datos)
                 });
-                const perfil = await response.json();
-                if (response.ok && perfil.id) {
-                    localStorage.setItem('jugadorId', perfil.id);
+
+                const texto = await response.text();
+                let perfil = null;
+                try {
+                    perfil = texto ? JSON.parse(texto) : null;
+                } catch {
+                    perfil = texto;
                 }
-                resultado.textContent = JSON.stringify(perfil, null, 2);
+
+                if (!response.ok) {
+                    resultado.classList.add('error');
+                    resultado.textContent = extraerMensajeError(perfil, response.status);
+                    return;
+                }
+
+                if (form.id === 'login-form' && perfil && perfil.id) {
+                    localStorage.setItem('jugadorId', perfil.id);
+                    window.location.replace('/tienda.html');
+                    return;
+                }
+
+                if (form.id === 'register-form') {
+                    resultado.classList.add('success');
+                    resultado.textContent = 'Registrado correctamente';
+                    form.reset();
+                }
             } catch {
+                resultado.classList.add('error');
                 resultado.textContent = 'No se ha podido conectar con el servidor.';
             }
         });

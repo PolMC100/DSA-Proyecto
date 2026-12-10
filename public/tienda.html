@@ -1,67 +1,718 @@
 <!doctype html>
 <html lang="es">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Tienda</title>
+    <script>
+        if (!localStorage.getItem('jugadorId')) {
+            window.location.replace('/');
+        }
+    </script>
+    <style>
+        :root {
+            --classroom-wall: #e2e8f0;
+            --classroom-grid: #cbd5e1;
+            --chalkboard-green: #264d36;
+            --team-yellow: #facc15;
+            --team-yellow-dark: #ca8a04;
+            --team-purple: #7c3aed;
+            --team-purple-dark: #5b21b6;
+            --hp-green: #22c55e;
+            --hp-green-dark: #15803d;
+            --hud-dark: #1e293b;
+            --ink-dark: #0f172a;
+            --danger-red: #ef4444;
+            --danger-red-dark: #b91c1c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--classroom-wall);
+            background-image:
+                    linear-gradient(to right, var(--classroom-grid) 2px, transparent 2px),
+                    linear-gradient(to bottom, var(--classroom-grid) 2px, transparent 2px);
+            background-size: 48px 48px;
+            color: var(--ink-dark);
+            min-height: 100vh;
+            padding: 1.5rem 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+        }
+
+        /* Pop-up flotante (Toast) arriba */
+        .toast-popup {
+            position: fixed;
+            top: 1.25rem;
+            left: 50%;
+            transform: translate(-50%, -160%);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background-color: var(--hud-dark);
+            color: #ffffff;
+            border: 4px solid var(--ink-dark);
+            border-radius: 0.85rem;
+            padding: 0.85rem 1.35rem;
+            box-shadow: 0 8px 0 var(--ink-dark), 0 14px 25px rgba(15, 23, 42, 0.35);
+            font-weight: 800;
+            font-size: 0.92rem;
+            max-width: 92vw;
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+        }
+
+        .toast-popup.show {
+            transform: translate(-50%, 0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Animaciones cuando se repite un aviso mientras sigue visible */
+        @keyframes toast-shake {
+            0%, 100% { transform: translate(-50%, 0) rotate(0deg); }
+            20% { transform: translate(calc(-50% - 9px), 0) rotate(-1.2deg); }
+            40% { transform: translate(calc(-50% + 9px), 0) rotate(1.2deg); }
+            60% { transform: translate(calc(-50% - 6px), 0) rotate(-0.6deg); }
+            80% { transform: translate(calc(-50% + 6px), 0) rotate(0.6deg); }
+        }
+
+        @keyframes toast-bounce {
+            0%, 100% { transform: translate(-50%, 0) scale(1); }
+            40% { transform: translate(-50%, 6px) scale(1.04); }
+        }
+
+        .toast-popup.shake {
+            animation: toast-shake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+        }
+
+        .toast-popup.bounce {
+            animation: toast-bounce 0.3s ease;
+        }
+
+        .toast-popup.error {
+            background-color: #fef2f2;
+            color: var(--danger-red-dark);
+            border-color: var(--ink-dark);
+        }
+
+        .toast-popup.success {
+            background-color: #f0fdf4;
+            color: var(--hp-green-dark);
+            border-color: var(--ink-dark);
+        }
+
+        .toast-badge {
+            padding: 0.25rem 0.55rem;
+            border-radius: 0.4rem;
+            border: 2px solid var(--ink-dark);
+            font-size: 0.75rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .toast-popup.error .toast-badge {
+            background-color: var(--danger-red);
+        }
+
+        .toast-popup.success .toast-badge {
+            background-color: var(--hp-green);
+        }
+
+        /* HUD Superior */
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(15, 23, 42, 0.95);
+            padding: 0.75rem 1.25rem;
+            border-radius: 0.85rem;
+            border: 4px solid var(--ink-dark);
+            box-shadow: 0 6px 0 var(--ink-dark);
+            margin-bottom: 1.75rem;
+            color: white;
+        }
+
+        .header-title-box h1 {
+            font-size: 1.5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            background: linear-gradient(to right, #facc15, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-title-box p {
+            font-size: 0.78rem;
+            color: #94a3b8;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            flex-wrap: wrap;
+        }
+
+        /* Indicador de Saldo estilo HUD */
+        .saldo-hud {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            background: rgba(30, 41, 59, 0.9);
+            border: 3px solid var(--team-yellow-dark);
+            border-radius: 0.55rem;
+            padding: 0.45rem 0.9rem;
+            box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.1);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .saldo-hud.pulse {
+            transform: scale(1.08);
+        }
+
+        .coin-icon {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fef08a, var(--team-yellow));
+            border: 2px solid var(--ink-dark);
+            box-shadow: 0 2px 0 var(--team-yellow-dark);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--ink-dark);
+            font-weight: 900;
+            font-size: 0.72rem;
+            flex-shrink: 0;
+        }
+
+        .saldo-label {
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #94a3b8;
+            letter-spacing: 0.04em;
+        }
+
+        .saldo-valor {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: var(--team-yellow);
+        }
+
+        /* Botón salir */
+        #logout-btn {
+            background-color: var(--danger-red);
+            color: white;
+            border: 3px solid var(--ink-dark);
+            border-radius: 0.5rem;
+            padding: 0.6rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 4px 0 var(--danger-red-dark);
+            transition: transform 0.08s, box-shadow 0.08s;
+        }
+
+        #logout-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 var(--ink-dark);
+        }
+
+        /* Grid de la Tienda */
+        .catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        /* Categorías / Paneles de aula */
+        .category-card {
+            background-color: #ffffff;
+            border: 4px solid var(--ink-dark);
+            border-radius: 0.85rem;
+            padding: 1.5rem;
+            box-shadow: 0 8px 0 var(--ink-dark);
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 3px solid #e2e8f0;
+        }
+
+        .category-card h3 {
+            font-size: 1.25rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: var(--ink-dark);
+            letter-spacing: 0.02em;
+        }
+
+        .cat-tag {
+            background-color: var(--hud-dark);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 0.2rem 0.5rem;
+            border-radius: 0.35rem;
+            text-transform: uppercase;
+        }
+
+        ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        li {
+            background-color: #f8fafc;
+            border: 3px solid #cbd5e1;
+            border-radius: 0.65rem;
+            padding: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.15s ease;
+        }
+
+        li:hover {
+            border-color: var(--ink-dark);
+            background-color: #ffffff;
+        }
+
+        li.owned {
+            background-color: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        .item-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .item-name {
+            font-size: 0.95rem;
+            font-weight: 900;
+            color: var(--ink-dark);
+            text-transform: uppercase;
+        }
+
+        .item-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+            font-family: ui-monospace, monospace;
+            color: #475569;
+            font-size: 0.78rem;
+        }
+
+        .item-attr strong {
+            color: var(--ink-dark);
+            text-transform: capitalize;
+        }
+
+        .item-owned-msg {
+            margin-top: 0.2rem;
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: var(--hp-green-dark);
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        .item-granada-count {
+            margin-top: 0.2rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.82rem;
+            font-weight: 900;
+            color: var(--team-purple-dark);
+        }
+
+        /* Botón de compra arcade */
+        li button {
+            background-color: var(--hp-green);
+            color: white;
+            border: 3px solid var(--ink-dark);
+            border-radius: 0.5rem;
+            padding: 0.55rem 0.9rem;
+            font-size: 0.82rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 4px 0 var(--hp-green-dark);
+            transition: transform 0.08s, box-shadow 0.08s;
+            flex-shrink: 0;
+        }
+
+        li button:hover:not(:disabled) {
+            filter: brightness(1.05);
+        }
+
+        li button:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 var(--ink-dark);
+        }
+
+        li button:disabled {
+            background-color: #94a3b8;
+            border-color: #475569;
+            color: #f8fafc;
+            box-shadow: 0 4px 0 #475569;
+            cursor: not-allowed;
+            opacity: 0.85;
+        }
+    </style>
 </head>
 <body>
-<h1>Tienda</h1>
 
-<div id="armas">
-    <h3>Armas</h3>
-    <ul></ul>
+<!-- Pop-up superior dinámico -->
+<div id="toast" class="toast-popup" role="alert" aria-live="polite">
+    <span id="toast-badge" class="toast-badge">AVISO</span>
+    <span id="toast-text"></span>
 </div>
 
-<div id="granadas">
-    <h3>Granadas</h3>
-    <ul></ul>
-</div>
+<div class="container">
+    <header>
+        <div class="header-title-box">
+            <h1>Tienda de Equipamiento</h1>
+            <p>Inventario</p>
+        </div>
 
-<div id="complementos">
-    <h3>Complementos</h3>
-    <ul></ul>
-</div>
+        <div class="header-actions">
+            <div id="saldo-hud" class="saldo-hud" title="Créditos disponibles">
+                <span class="coin-icon">$</span>
+                <span class="saldo-label">Saldo:</span>
+                <span id="saldo-valor" class="saldo-valor">---</span>
+            </div>
 
-<pre id="mensaje"></pre>
+            <button id="logout-btn" type="button">Cerrar sesión</button>
+        </div>
+    </header>
+
+    <main class="catalog-grid">
+        <section id="armas" class="category-card">
+            <div class="category-header">
+                <h3>Armas</h3>
+            </div>
+            <ul></ul>
+        </section>
+
+        <section id="granadas" class="category-card">
+            <div class="category-header">
+                <h3>Granadas</h3>
+            </div>
+            <ul></ul>
+        </section>
+
+        <section id="complementos" class="category-card">
+            <div class="category-header">
+                <h3>Complementos</h3>
+            </div>
+            <ul></ul>
+        </section>
+    </main>
+</div>
 
 <script>
+    let toastTimeout;
+    let inventarioJugador = {};
+
+    function mostrarPopup(mensaje, tipo = 'success') {
+        const toast = document.getElementById('toast');
+        const badge = document.getElementById('toast-badge');
+        const text = document.getElementById('toast-text');
+        const yaEstabaVisible = toast.classList.contains('show');
+
+        clearTimeout(toastTimeout);
+
+        toast.classList.remove('success', 'error', 'shake', 'bounce');
+        toast.classList.add(tipo);
+        badge.textContent = tipo === 'error' ? 'ERROR' : 'COMPRA';
+        text.textContent = mensaje;
+
+        void toast.offsetWidth;
+        toast.classList.add('show');
+
+        if (yaEstabaVisible) {
+            toast.classList.add(tipo === 'error' ? 'shake' : 'bounce');
+        }
+
+        toastTimeout = setTimeout(() => {
+            toast.classList.remove('show', 'shake', 'bounce');
+        }, 3500);
+    }
+
+    function extraerMensajeError(texto, status) {
+        const fallback = `No se ha podido completar la compra (error ${status}).`;
+        if (!texto || !texto.trim()) return fallback;
+
+        try {
+            const data = JSON.parse(texto);
+            if (typeof data === 'string') return data;
+            if (data && typeof data === 'object') {
+                return data.mensaje || data.message || data.error || data.detalle || fallback;
+            }
+        } catch {
+            if (!texto.trim().startsWith('{') && !texto.trim().startsWith('[')) {
+                return texto.trim();
+            }
+        }
+        return fallback;
+    }
+
+    function actualizarSaldo(creditos) {
+        if (creditos === undefined || creditos === null) return;
+        const saldoValor = document.getElementById('saldo-valor');
+        const saldoHud = document.getElementById('saldo-hud');
+
+        saldoValor.textContent = creditos;
+        localStorage.setItem('jugadorCreditos', creditos);
+
+        saldoHud.classList.remove('pulse');
+        void saldoHud.offsetWidth;
+        saldoHud.classList.add('pulse');
+    }
+
+    const saldoGuardado = localStorage.getItem('jugadorCreditos');
+    if (saldoGuardado !== null) {
+        document.getElementById('saldo-valor').textContent = saldoGuardado;
+    }
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+        localStorage.removeItem('jugadorId');
+        localStorage.removeItem('jugadorCreditos');
+        window.location.replace('/');
+    });
+
+    function normalizarClave(valor) {
+        return String(valor || '').trim().toLowerCase();
+    }
+
+    function procesarInventario(data) {
+        const mapa = {};
+        if (!data) return mapa;
+
+        const registrarItem = (obj, cantidadForzada) => {
+            if (typeof obj === 'string') {
+                const k = normalizarClave(obj);
+                mapa[k] = (mapa[k] || 0) + (cantidadForzada ?? 1);
+                return;
+            }
+            if (typeof obj === 'object' && obj !== null) {
+                const cant = Number(obj.cantidad ?? obj.unidades ?? obj.count ?? cantidadForzada ?? 1) || 1;
+                if (obj.id !== undefined) {
+                    const kId = normalizarClave(obj.id);
+                    mapa[kId] = (mapa[kId] || 0) + cant;
+                }
+                if (obj.itemId !== undefined) {
+                    const kItemId = normalizarClave(obj.itemId);
+                    mapa[kItemId] = (mapa[kItemId] || 0) + cant;
+                }
+                if (obj.nombre !== undefined) {
+                    const kNom = normalizarClave(obj.nombre);
+                    mapa[kNom] = (mapa[kNom] || 0) + cant;
+                }
+            }
+        };
+
+        if (Array.isArray(data)) {
+            data.forEach(entry => registrarItem(entry));
+        } else if (typeof data === 'object') {
+            const posiblesArrays = ['items', 'objetos', 'inventario', 'armas', 'granadas', 'complementos'];
+            let procesadoComoCategorias = false;
+
+            posiblesArrays.forEach(prop => {
+                if (Array.isArray(data[prop])) {
+                    procesadoComoCategorias = true;
+                    data[prop].forEach(entry => registrarItem(entry));
+                }
+            });
+
+            if (!procesadoComoCategorias) {
+                Object.entries(data).forEach(([clave, valor]) => {
+                    if (typeof valor === 'number') {
+                        mapa[normalizarClave(clave)] = valor;
+                    } else if (Array.isArray(valor)) {
+                        valor.forEach(entry => registrarItem(entry));
+                    } else if (typeof valor === 'object' && valor !== null) {
+                        registrarItem({ id: clave, ...valor });
+                    }
+                });
+            }
+        }
+
+        return mapa;
+    }
+
+    function obtenerCantidadPoseida(item) {
+        const kId = normalizarClave(item.id);
+        const kNombre = normalizarClave(item.nombre);
+        if (kId && inventarioJugador[kId] !== undefined) return inventarioJugador[kId];
+        if (kNombre && inventarioJugador[kNombre] !== undefined) return inventarioJugador[kNombre];
+        return 0;
+    }
+
+    function marcarComoPoseido(li, boton, infoDiv) {
+        li.classList.add('owned');
+        boton.disabled = true;
+        boton.textContent = 'Comprado';
+
+        if (!infoDiv.querySelector('.item-owned-msg')) {
+            const ownedMsg = document.createElement('span');
+            ownedMsg.className = 'item-owned-msg';
+            ownedMsg.textContent = 'Ya posees este objeto';
+            infoDiv.appendChild(ownedMsg);
+        }
+    }
+
     function pintarCategoria(idDiv, items) {
         const lista = document.querySelector(`#${idDiv} ul`);
         lista.innerHTML = '';
 
+        const esGranada = idDiv === 'granadas';
+
         items.forEach(item => {
             const li = document.createElement('li');
             const { nombre, ...resto } = item;
-            const texto = [
-                ...(nombre ? [`nombre: ${nombre}`] : []),
-                ...Object.entries(resto).map(([clave, valor]) => `${clave}: ${valor}`)
-            ].join(' | ');
+
+            const info = document.createElement('div');
+            info.className = 'item-info';
+
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'item-name';
+            nameSpan.textContent = nombre || 'Objeto sin nombre';
+
+            const detailsDiv = document.createElement('div');
+            detailsDiv.className = 'item-details';
+
+            Object.entries(resto).forEach(([clave, valor]) => {
+                const attrLine = document.createElement('span');
+                attrLine.className = 'item-attr';
+
+                const keyLabel = document.createElement('strong');
+                keyLabel.textContent = `${clave}: `;
+
+                attrLine.append(keyLabel, document.createTextNode(valor));
+                detailsDiv.appendChild(attrLine);
+            });
+
+            info.append(nameSpan, detailsDiv);
+
+            const cantidadActual = obtenerCantidadPoseida(item);
+            let contadorGranadaSpan = null;
+
+            if (esGranada) {
+                contadorGranadaSpan = document.createElement('span');
+                contadorGranadaSpan.className = 'item-granada-count';
+                contadorGranadaSpan.textContent = `x${cantidadActual}`;
+                info.appendChild(contadorGranadaSpan);
+            }
 
             const boton = document.createElement('button');
             boton.textContent = 'Comprar';
-            boton.onclick = () => comprar(item.id || item.nombre);
 
-            li.append(texto + ' ', boton);
+            if (!esGranada && cantidadActual > 0) {
+                marcarComoPoseido(li, boton, info);
+            }
+
+            boton.onclick = () => comprar({
+                itemId: item.id || item.nombre,
+                itemNombre: nombre || item.id,
+                esGranada,
+                li,
+                boton,
+                infoDiv: info,
+                contadorGranadaSpan
+            });
+
+            li.append(info, boton);
             lista.appendChild(li);
         });
     }
 
-    async function cargarCatalogo() {
-        const response = await fetch('/dsaApp/tienda/catalogo');
-        const catalogo = await response.json();
+    async function inicializarTienda() {
+        const jugadorId = localStorage.getItem('jugadorId');
+        if (!jugadorId) {
+            window.location.replace('/');
+            return;
+        }
 
-        pintarCategoria('armas', catalogo.armas || []);
-        pintarCategoria('granadas', catalogo.granadas || []);
-        pintarCategoria('complementos', catalogo.complementos || []);
+        try {
+            const [resCatalogo, resPerfil, resInventario] = await Promise.all([
+                fetch('/dsaApp/tienda/catalogo'),
+                fetch(`/dsaApp/jugadores/${encodeURIComponent(jugadorId)}`),
+                fetch(`/dsaApp/jugadores/${encodeURIComponent(jugadorId)}/inventario`)
+            ]);
+
+            if (resPerfil.ok) {
+                const perfil = await resPerfil.json();
+                actualizarSaldo(perfil.creditos);
+            }
+
+            if (resInventario.ok) {
+                const inventarioData = await resInventario.json();
+                inventarioJugador = procesarInventario(inventarioData);
+            }
+
+            if (!resCatalogo.ok) {
+                throw new Error('Error al cargar catálogo');
+            }
+
+            const catalogo = await resCatalogo.json();
+            pintarCategoria('armas', catalogo.armas || []);
+            pintarCategoria('granadas', catalogo.granadas || []);
+            pintarCategoria('complementos', catalogo.complementos || []);
+        } catch {
+            mostrarPopup('Error al cargar los datos de la tienda o del jugador.', 'error');
+        }
     }
 
-    async function comprar(itemId) {
-        const mensaje = document.getElementById('mensaje');
+    async function comprar({ itemId, itemNombre, esGranada, li, boton, infoDiv, contadorGranadaSpan }) {
         const jugadorId = localStorage.getItem('jugadorId');
 
         if (!jugadorId) {
-            mensaje.textContent = 'Error: no hay jugador guardado en localStorage.';
+            window.location.replace('/');
             return;
         }
+
+        boton.disabled = true;
 
         try {
             const response = await fetch('/dsaApp/tienda/comprar', {
@@ -73,16 +724,37 @@
             const texto = await response.text();
             if (response.ok) {
                 const perfil = JSON.parse(texto);
-                mensaje.textContent = `Compra valida (${itemId}). Creditos restantes: ${perfil.creditos}`;
+                actualizarSaldo(perfil.creditos);
+
+                const kId = normalizarClave(itemId);
+                const kNombre = normalizarClave(itemNombre);
+                const nuevaCantidad = (inventarioJugador[kId] || inventarioJugador[kNombre] || 0) + 1;
+
+                if (kId) inventarioJugador[kId] = nuevaCantidad;
+                if (kNombre) inventarioJugador[kNombre] = nuevaCantidad;
+
+                if (esGranada) {
+                    if (contadorGranadaSpan) {
+                        contadorGranadaSpan.textContent = `x${nuevaCantidad}`;
+                    }
+                    boton.disabled = false;
+                } else {
+                    marcarComoPoseido(li, boton, infoDiv);
+                }
+
+                mostrarPopup(`¡Compra realizada! ${itemNombre} añadido al inventario.`, 'success');
             } else {
-                mensaje.textContent = texto || `Error al comprar (${response.status})`;
+                boton.disabled = false;
+                const mensajeError = extraerMensajeError(texto, response.status);
+                mostrarPopup(`Lo siento, ${mensajeError}`, 'error');
             }
         } catch {
-            mensaje.textContent = 'No se ha podido conectar con el servidor.';
+            boton.disabled = false;
+            mostrarPopup('No se ha podido conectar con el servidor.', 'error');
         }
     }
 
-    cargarCatalogo();
+    inicializarTienda();
 </script>
 </body>
 </html>
