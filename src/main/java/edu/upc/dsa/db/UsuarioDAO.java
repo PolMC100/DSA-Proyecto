@@ -34,6 +34,32 @@ public class UsuarioDAO {
         }
     }
 
+    /**
+     * Cambia el nombre y/o la contraseña (ya en hash) del usuario. Lo que sea null no se toca.
+     * Devuelve las filas modificadas (0 si el usuario no está en la tabla).
+     */
+    public int actualizarUsuario(Connection conn, String id, String nombre, String passwordHash) throws SQLException {
+        if (nombre == null && passwordHash == null) return 0;
+        String sql = nombre != null && passwordHash != null ? "UPDATE usuarios SET nombre = ?, password = ? WHERE id = ?"
+                : nombre != null ? "UPDATE usuarios SET nombre = ? WHERE id = ?"
+                : "UPDATE usuarios SET password = ? WHERE id = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            int i = 1;
+            if (nombre != null) ps.setString(i++, nombre);
+            if (passwordHash != null) ps.setString(i++, passwordHash);
+            ps.setString(i, id);
+            return ps.executeUpdate();
+        }
+    }
+
+    /** Borra el usuario. Devuelve las filas borradas (0 si no estaba). */
+    public int eliminarUsuario(Connection conn, String id) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement("DELETE FROM usuarios WHERE id = ?")) {
+            ps.setString(1, id);
+            return ps.executeUpdate();
+        }
+    }
+
     /** Todos los usuarios guardados en la tabla, sin la contraseña. */
     public List<UsuarioBD> listarUsuarios(Connection conn) throws SQLException {
         List<UsuarioBD> usuarios = new ArrayList<>();

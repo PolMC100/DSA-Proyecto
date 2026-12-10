@@ -94,6 +94,20 @@ public class RegistroBDTest {
                         .get(new GenericType<List<UsuarioBD>>() { });
                 final String idCreado = id;
                 assertTrue(lista.stream().anyMatch(u -> idCreado.equals(u.getId()) && usuario.equals(u.getNombre())));
+
+                // Cambiar el nombre con PUT /jugadores/{id} también cambia la fila.
+                String nuevo = usuario + "_v2";
+                try (Response r = client.target(base + "jugadores/" + id).request(MediaType.APPLICATION_JSON)
+                        .put(Entity.json("{\"nombre\":\"" + nuevo + "\"}"))) {
+                    assertEquals(200, r.getStatus());
+                }
+                assertEquals(nuevo, nombreEnBd(conn, id));
+
+                // Y DELETE /jugadores/{id} la borra.
+                try (Response r = client.target(base + "jugadores/" + id).request().delete()) {
+                    assertEquals(204, r.getStatus());
+                }
+                assertEquals(null, nombreEnBd(conn, id));
             } finally {
                 client.close();
                 Main.stopServer(server);
@@ -115,6 +129,15 @@ public class RegistroBDTest {
         } catch (Exception e) {
             Assume.assumeNoException("Sin acceso a la BD, se salta el test: " + e.getMessage(), e);
             return null;
+        }
+    }
+
+    private static String nombreEnBd(Connection conn, String id) throws Exception {
+        try (PreparedStatement ps = conn.prepareStatement("SELECT nombre FROM usuarios WHERE id = ?")) {
+            ps.setString(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getString("nombre") : null;
+            }
         }
     }
 

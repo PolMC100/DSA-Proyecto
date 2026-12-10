@@ -91,7 +91,10 @@ public class JuegoService {
             @ApiResponse(code = 400, message = "Datos inválidos"), @ApiResponse(code = 404, message = "Jugador inexistente")})
     public Perfil actualizarJugador(@PathParam("id") String id, ActualizarPerfil datos) {
         if (datos == null) throw new IllegalArgumentException("Hacen falta los datos a actualizar");
-        return Perfil.from(manager.actualizarJugador(id, datos.getNombre(), datos.getPassword()));
+        Jugador jugador = manager.actualizarJugador(id, datos.getNombre(), datos.getPassword());
+        // Issue #50: el cambio también se guarda en MariaDB (si la BD no está, solo avisa en el log).
+        RegistroBD.actualizarJugador(id, datos.getNombre() == null ? null : jugador.getNombre(), datos.getPassword());
+        return Perfil.from(jugador);
     }
 
     @DELETE
@@ -103,6 +106,7 @@ public class JuegoService {
             @ApiResponse(code = 409, message = "El jugador participa en una partida activa")}) //Se comprueva que no se este en partida antes de eliminar
     public Response eliminarJugador(@PathParam("id") String id) {
         manager.eliminarJugador(id);
+        RegistroBD.eliminarJugador(id);
         return Response.noContent().build();
     }
 

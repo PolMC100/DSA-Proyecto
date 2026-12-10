@@ -58,6 +58,34 @@ public final class RegistroBD {
         }
     }
 
+    /** Guarda en la BD el cambio de nombre y/o contraseña (null = no cambia). Nunca lanza excepción. */
+    public static boolean actualizarJugador(String id, String nombre, String password) {
+        if (!activo() || (nombre == null && password == null)) return false;
+        try (Connection conn = ConexionBD.getConnection()) {
+            int filas = new UsuarioDAO().actualizarUsuario(conn, id, nombre,
+                    password == null ? null : hashPassword(password));
+            if (filas == 0) LOGGER.warn("El jugador {} no está en la tabla usuarios: no se ha actualizado", id);
+            else LOGGER.info("Jugador {} actualizado en MariaDB", id);
+            return filas > 0;
+        } catch (IOException | SQLException e) {
+            LOGGER.warn("No se ha actualizado el jugador {} en la BD: {}", id, e.getMessage());
+            return false;
+        }
+    }
+
+    /** Borra el jugador de la BD. Nunca lanza excepción. */
+    public static boolean eliminarJugador(String id) {
+        if (!activo()) return false;
+        try (Connection conn = ConexionBD.getConnection()) {
+            int filas = new UsuarioDAO().eliminarUsuario(conn, id);
+            if (filas > 0) LOGGER.info("Jugador {} borrado de MariaDB", id);
+            return filas > 0;
+        } catch (IOException | SQLException e) {
+            LOGGER.warn("No se ha borrado el jugador {} de la BD: {}", id, e.getMessage());
+            return false;
+        }
+    }
+
     /** Formato: pbkdf2$iteraciones$salBase64$hashBase64 */
     public static String hashPassword(String password) {
         byte[] sal = new byte[16];
