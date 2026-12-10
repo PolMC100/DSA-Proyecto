@@ -105,6 +105,13 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.5.4</version>
+                <configuration>
+                    <!-- Los tests registran muchos jugadores: no los guardamos en MariaDB
+                         (salvo RegistroBDTest, que lo activa y borra lo que crea). -->
+                    <systemPropertyVariables>
+                        <dsa.bd.registro>false</dsa.bd.registro>
+                    </systemPropertyVariables>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>

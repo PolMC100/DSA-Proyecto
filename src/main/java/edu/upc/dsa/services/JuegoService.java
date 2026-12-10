@@ -1,5 +1,6 @@
 package edu.upc.dsa.services;
 
+import edu.upc.dsa.db.RegistroBD;
 import edu.upc.dsa.domain.models.*;
 import edu.upc.dsa.domain.models.Partida.Estado;
 import edu.upc.dsa.domain.repository.JuegoManager;
@@ -31,7 +32,10 @@ public class JuegoService {
     @ApiResponses({@ApiResponse(code = 201, message = "Jugador registrado"), @ApiResponse(code = 400, message = "Credenciales inválidas"), @ApiResponse(code = 409, message = "Usuario duplicado")})
     public Response registrarJugador(Credenciales datos) {
         if (datos == null) throw new IllegalArgumentException("Hacen falta usuario y contraseña");
-        return Response.status(201).entity(Perfil.from(manager.registrarJugador(datos.getUsuario(), datos.getPassword())))
+        Jugador jugador = manager.registrarJugador(datos.getUsuario(), datos.getPassword());
+        // Issue #50: además de en memoria, se guarda en MariaDB (si la BD no está, solo avisa en el log).
+        RegistroBD.guardarJugador(jugador.getIdJugador(), jugador.getNombre(), datos.getPassword());
+        return Response.status(201).entity(Perfil.from(jugador))
                 .header("Cache-Control", "no-store").build();
     }
 
@@ -87,7 +91,10 @@ public class JuegoService {
             @ApiResponse(code = 400, message = "Datos inválidos"), @ApiResponse(code = 404, message = "Jugador inexistente")})
     public Perfil actualizarJugador(@PathParam("id") String id, ActualizarPerfil datos) {
         if (datos == null) throw new IllegalArgumentException("Hacen falta los datos a actualizar");
-        return Perfil.from(manager.actualizarJugador(id, datos.getNombre(), datos.getPassword()));
+        Jugador jugador = manager.actualizarJugador(id, datos.getNombre(), datos.getPassword());
+        // Issue #50: el cambio también se guarda en MariaDB (si la BD no está, solo avisa en el log).
+        RegistroBD.actualizarJugador(id, datos.getNombre() == null ? null : jugador.getNombre(), datos.getPassword());
+        return Perfil.from(jugador);
     }
 
     @DELETE
@@ -99,6 +106,7 @@ public class JuegoService {
             @ApiResponse(code = 409, message = "El jugador participa en una partida activa")}) //Se comprueva que no se este en partida antes de eliminar
     public Response eliminarJugador(@PathParam("id") String id) {
         manager.eliminarJugador(id);
+        RegistroBD.eliminarJugador(id);
         return Response.noContent().build();
     }
 

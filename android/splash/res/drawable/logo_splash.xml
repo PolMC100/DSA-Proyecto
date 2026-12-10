@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo provisional (una diana). Se puede sustituir por un PNG con el mismo nombre. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#C62828" />
+        </shape>
+    </item>
+    <item android:bottom="30dp" android:left="30dp" android:right="30dp" android:top="30dp">
+        <shape android:shape="oval">
+            <solid android:color="#FFFFFF" />
+        </shape>
+    </item>
+    <item android:bottom="55dp" android:left="55dp" android:right="55dp" android:top="55dp">
+        <shape android:shape="oval">
+            <solid android:color="#C62828" />
+        </shape>
+    </item>
+</layer-list>

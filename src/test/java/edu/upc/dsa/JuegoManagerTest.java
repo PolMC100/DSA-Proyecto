@@ -496,6 +496,17 @@ public class JuegoManagerTest {
         }
 
         @Test
+        public void idDePartidaEsUnUuidNoPredecible() throws Exception {
+            Partida p1 = pm.crearPartida("franklin", 1);
+            Partida p2 = pm.crearPartida("franklin", 1);
+            // UUID.fromString lanza excepción si el id no tiene formato UUID.
+            Assert.assertEquals(p1.getId(), UUID.fromString(p1.getId()).toString());
+            Assert.assertNotEquals(p1.getId(), p2.getId());
+            Assert.assertFalse(p1.getId().startsWith("P"));
+            Assert.assertEquals(p1.getId(), pm.getPartida(p1.getId()).getId());
+        }
+
+        @Test
         public void crearPartidaConElMaximoDeDiezParticipantes() throws Exception {
             Partida p = pm.crearPartida("franklin", 9);
             Assert.assertEquals(Partida.MAX_PARTICIPANTES, p.getParticipantes().size());

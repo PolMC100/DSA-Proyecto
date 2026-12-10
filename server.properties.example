@@ -1,0 +1,12 @@
+# Configuración del servidor (issue #76).
+# Copia este fichero como server.properties en la raíz del repo y ajústalo.
+# server.properties está en el .gitignore: cada máquina tiene el suyo.
+
+# Dónde escucha Grizzly. 0.0.0.0 = todas las interfaces (obligatorio en la máquina
+# del grupo, con localhost el proxy inverso de la UPC no llega).
+server.baseUri=http://0.0.0.0:8080/dsaApp/
+
+# Nombre público que pone Swagger en swagger.json. En local se puede dejar vacío
+# (usa localhost:puerto). En producción: el nombre de la máquina, sin puerto.
+#swagger.host=dsaN.upc.edu
+#swagger.scheme=https
