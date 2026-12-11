@@ -68,4 +68,17 @@ public class QueryHelperTest {
     public void claseSinAtributosFalla() {
         QueryHelper.createQueryINSERT(new Object());
     }
+
+    @Test
+    public void selectConCondicionesUnidasConAnd() {
+        assertEquals("SELECT * FROM Usuario WHERE nombre = ? AND edad = ?",
+                QueryHelper.createQuerySELECTWhere(Usuario.class, Arrays.asList("nombre", "edad")));
+        assertEquals("SELECT * FROM Usuario", QueryHelper.createQuerySELECTWhere(Usuario.class, java.util.List.of()));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void selectConUnaColumnaQueNoEsAtributoSeRechaza() {
+        // Un nombre de columna inventado (o con SQL dentro) nunca llega a la sentencia.
+        QueryHelper.createQuerySELECTWhere(Usuario.class, Arrays.asList("nombre; DROP TABLE Usuario"));
+    }
 }

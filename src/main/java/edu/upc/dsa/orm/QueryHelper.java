@@ -3,6 +3,7 @@ package edu.upc.dsa.orm;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.StringJoiner;
 
@@ -45,6 +46,24 @@ public final class QueryHelper {
     /** SELECT * FROM Clase */
     public static String createQuerySELECTAll(Class<?> clase) {
         return "SELECT * FROM " + getTabla(clase);
+    }
+
+    /**
+     * SELECT * FROM Clase WHERE a = ? AND b = ?
+     * Los nombres de las columnas se comprueban contra los atributos de la clase,
+     * así nunca entra en el SQL un nombre que no sea un atributo (sin inyección SQL).
+     */
+    public static String createQuerySELECTWhere(Class<?> clase, Collection<String> columnas) {
+        if (columnas == null || columnas.isEmpty()) return createQuerySELECTAll(clase);
+        List<String> validas = getColumnas(clase);
+        StringJoiner where = new StringJoiner(" AND ", " WHERE ", "");
+        for (String columna : columnas) {
+            if (!validas.contains(columna)) {
+                throw new IllegalArgumentException(columna + " no es un atributo de " + clase.getSimpleName());
+            }
+            where.add(columna + " = ?");
+        }
+        return createQuerySELECTAll(clase) + where;
     }
 
     /** UPDATE Clase SET b = ?, c = ? WHERE id = ?  (el id va el último) */
