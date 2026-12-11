@@ -27,9 +27,22 @@ grupo pon `swagger.host=dsaN.upc.edu` y `swagger.scheme=https`.
 
 ### Base de datos
 
-`sql/schema.sql` crea la BD `dsa`, el usuario `dsa` (no root) y la tabla `usuarios`:
+`sql/schema.sql` crea la BD `dsa`, el usuario `dsa` (no root) y las tablas `usuarios`, `Partida` y `ResultadoJugador`:
 `sudo mariadb < sql/schema.sql`. La conexión se configura copiando
 `src/main/resources/db.properties.example` como `db.properties`.
+
+#### ORM propio (Session y FactorySession)
+
+El paquete `orm` guarda objetos sin escribir SQL a mano:
+
+- `QueryHelper` monta el SQL por reflexión (tabla = clase, columna = atributo, el primer atributo es el id).
+- `ObjectHelper` lee y escribe los atributos con sus getters y setters.
+- `Session` / `SessionImpl` ofrecen `save`, `get`, `update`, `delete` y `findAll` con `PreparedStatement`.
+- `FactorySession.openSession()` abre la sesión con los datos de `db.properties`.
+
+Al terminar una partida, `PartidaBD` la guarda con el ORM en las tablas `Partida` y
+`ResultadoJugador` (una fila por participante). Se consultan con `GET /dsaApp/bd/partidas`
+y `GET /dsaApp/bd/partidas/{id}/resultados`. Si no hay BD, el juego sigue en memoria.
 
 Los datos se conservan en memoria durante la ejecución. Las pruebas HTTP utilizan
 puertos libres y cierran sus clientes y servidores. Las pruebas de catálogo y

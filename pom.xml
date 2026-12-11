@@ -107,9 +107,11 @@
                 <version>3.5.4</version>
                 <configuration>
                     <!-- Los tests registran muchos jugadores: no los guardamos en MariaDB
-                         (salvo RegistroBDTest, que lo activa y borra lo que crea). -->
+                         (salvo RegistroBDTest, que lo activa y borra lo que crea).
+                         Tampoco las partidas (salvo PartidaBDTest). -->
                     <systemPropertyVariables>
                         <dsa.bd.registro>false</dsa.bd.registro>
+                        <dsa.bd.partidas>false</dsa.bd.partidas>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>
