@@ -6,6 +6,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Todos los métodos hacen lo mismo:
@@ -64,11 +65,22 @@ class SessionImpl implements Session {
         }
     }
 
-    /** SELECT * FROM Jugador */
+    /** SELECT * FROM Jugador   (es una búsqueda sin condiciones) */
     @Override
     public <T> List<T> findAll(Class<T> clase) throws Exception {
+        return findAll(clase, Map.of());
+    }
+
+    /** SELECT * FROM Jugador WHERE usuario = ? */
+    @Override
+    public <T> List<T> findAll(Class<T> clase, Map<String, Object> condiciones) throws Exception {
         List<T> objetos = new ArrayList<>();
-        try (PreparedStatement ps = conexion.prepareStatement(QueryHelper.createQuerySELECTAll(clase))) {
+        String sql = QueryHelper.createQuerySELECTWhere(clase, condiciones.keySet());
+        try (PreparedStatement ps = conexion.prepareStatement(sql)) {
+            int i = 1;
+            for (Object valor : condiciones.values()) {
+                ps.setObject(i++, valor);
+            }
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 objetos.add(crearObjeto(clase, rs));

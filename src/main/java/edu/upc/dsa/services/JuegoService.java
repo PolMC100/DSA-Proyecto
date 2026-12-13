@@ -32,9 +32,11 @@ public class JuegoService {
     @ApiResponses({@ApiResponse(code = 201, message = "Jugador registrado"), @ApiResponse(code = 400, message = "Credenciales inválidas"), @ApiResponse(code = 409, message = "Usuario duplicado")})
     public Response registrarJugador(Credenciales datos) {
         if (datos == null) throw new IllegalArgumentException("Hacen falta usuario y contraseña");
+        // Issue #57: el usuario puede estar en la BD aunque no esté en memoria (si se ha reiniciado el servidor).
+        if (RegistroBD.existeUsuario(datos.getUsuario())) throw new IllegalStateException("El usuario ya está registrado");
         Jugador jugador = manager.registrarJugador(datos.getUsuario(), datos.getPassword());
         // Issue #50: además de en memoria, se guarda en MariaDB (si la BD no está, solo avisa en el log).
-        RegistroBD.guardarJugador(jugador.getIdJugador(), jugador.getNombre(), datos.getPassword());
+        RegistroBD.guardarJugador(jugador);
         return Response.status(201).entity(Perfil.from(jugador))
                 .header("Cache-Control", "no-store").build();
     }
@@ -45,6 +47,9 @@ public class JuegoService {
     @ApiResponses({@ApiResponse(code = 200, message = "Login correcto"), @ApiResponse(code = 400, message = "Credenciales inválidas"), @ApiResponse(code = 401, message = "Usuario o contraseña incorrectos")})
     public Response login(Credenciales datos) {
         if (datos == null) throw new IllegalArgumentException("Hacen falta usuario y contraseña");
+        // Issue #57: si el login es correcto en la BD, el jugador se carga en memoria para poder jugar y comprar.
+        Jugador guardado = RegistroBD.login(datos.getUsuario(), datos.getPassword());
+        if (guardado != null) manager.cargarJugador(guardado);
         try {
             return Response.ok(Perfil.from(manager.autenticarJugador(datos.getUsuario(), datos.getPassword())))
                     .header("Cache-Control", "no-store").build();
@@ -93,7 +98,7 @@ public class JuegoService {
         if (datos == null) throw new IllegalArgumentException("Hacen falta los datos a actualizar");
         Jugador jugador = manager.actualizarJugador(id, datos.getNombre(), datos.getPassword());
         // Issue #50: el cambio también se guarda en MariaDB (si la BD no está, solo avisa en el log).
-        RegistroBD.actualizarJugador(id, datos.getNombre() == null ? null : jugador.getNombre(), datos.getPassword());
+        RegistroBD.actualizarJugador(jugador);
         return Perfil.from(jugador);
     }
 

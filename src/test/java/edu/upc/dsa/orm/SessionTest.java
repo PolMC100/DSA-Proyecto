@@ -9,6 +9,7 @@ import edu.upc.dsa.domain.models.Partida;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.Statement;
+import java.util.Map;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -77,6 +78,14 @@ public class SessionTest {
         session.delete(j);
         assertEquals(1, session.findAll(Jugador.class).size());
         assertEquals("J2", session.findAll(Jugador.class).get(0).getIdJugador());
+    }
+
+    @Test
+    public void buscarConCondiciones() throws Exception {
+        session.save(new Jugador("J1", "Pepito", false));
+        session.save(new Jugador("J2", "Juanito", false));
+        assertEquals("J2", session.findAll(Jugador.class, Map.of("nombre", "Juanito")).get(0).getIdJugador());
+        assertTrue(session.findAll(Jugador.class, Map.of("nombre", "Juanito", "nivel", 7)).isEmpty());
     }
 
     /** El mismo ORM sirve para otra clase sin cambiar nada. */

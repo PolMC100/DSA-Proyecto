@@ -2,6 +2,7 @@ package edu.upc.dsa.orm;
 
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Guarda y lee cualquier objeto de la BD sin escribir SQL (issue #56).
@@ -28,6 +29,9 @@ public interface Session extends AutoCloseable {
     void delete(Object objeto) throws Exception;
 
     <T> List<T> findAll(Class<T> clase) throws Exception;
+
+    /** Solo las filas que cumplen las condiciones. Ejemplo: Map.of("usuario", "pepito") */
+    <T> List<T> findAll(Class<T> clase, Map<String, Object> condiciones) throws Exception;
 
     @Override
     void close() throws SQLException;

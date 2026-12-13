@@ -10,6 +10,8 @@ import java.util.Map;
 public interface JuegoManager {
     Jugador registrarJugador(String usuario, String password);
     Jugador autenticarJugador(String usuario, String password);
+    /** Pone en memoria un jugador leído de la BD, si no estaba ya. */
+    void cargarJugador(Jugador jugador);
     Jugador registrarJugador(String id, String nombre, boolean bot);
     Jugador getJugador(String id);
     //ISSUE 69.poder modificar pass y nombre y borrarte usuario
