@@ -10,7 +10,6 @@ import org.apache.logging.log4j.Logger;
 import edu.upc.dsa.domain.models.Partida;
 import edu.upc.dsa.domain.models.ResultadoJugador;
 import edu.upc.dsa.orm.FactorySession;
-import edu.upc.dsa.orm.OrmException;
 import edu.upc.dsa.orm.Session;
 
 /**
@@ -48,15 +47,15 @@ public final class PartidaBD {
             }
             LOGGER.info("Partida {} guardada en MariaDB con {} resultados", partida.getId(), resultados.size());
             return true;
-        } catch (OrmException e) {
+        } catch (Exception e) {
             LOGGER.warn("No se ha guardado la partida {} en la BD (sigue en memoria): {}",
                     partida.getId(), e.getMessage());
             return false;
         }
     }
 
-    /** Todas las partidas guardadas, de la más reciente a la más antigua. Lanza OrmException si no hay BD. */
-    public static List<Partida> listarPartidas() {
+    /** Todas las partidas guardadas, de la más reciente a la más antigua. Lanza una excepción si no hay BD. */
+    public static List<Partida> listarPartidas() throws Exception {
         try (Session session = FactorySession.openSession()) {
             List<Partida> partidas = session.findAll(Partida.class);
             partidas.sort(Comparator.comparingLong(Partida::getFinMillis).reversed());
@@ -64,8 +63,8 @@ public final class PartidaBD {
         }
     }
 
-    /** Marcador guardado de una partida, ordenado por puntuación. Lanza OrmException si no hay BD. */
-    public static List<ResultadoJugador> resultadosDePartida(String idPartida) {
+    /** Marcador guardado de una partida, ordenado por puntuación. Lanza una excepción si no hay BD. */
+    public static List<ResultadoJugador> resultadosDePartida(String idPartida) throws Exception {
         try (Session session = FactorySession.openSession()) {
             List<ResultadoJugador> resultados = session.findAll(ResultadoJugador.class, Map.of("idPartida", idPartida));
             resultados.sort(Comparator.comparingInt(ResultadoJugador::getPuntuacion).reversed());

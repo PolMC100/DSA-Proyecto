@@ -27,7 +27,7 @@ grupo pon `swagger.host=dsaN.upc.edu` y `swagger.scheme=https`.
 
 ### Base de datos
 
-`sql/schema.sql` crea la BD `dsa`, el usuario `dsa` (no root) y las tablas `usuarios`, `Partida` y `ResultadoJugador`:
+`sql/schema.sql` crea la BD `dsa`, el usuario `dsa` (no root) y las tablas `Jugador`, `Partida` y `ResultadoJugador`:
 `sudo mariadb < sql/schema.sql`. La conexión se configura copiando
 `src/main/resources/db.properties.example` como `db.properties`.
 

@@ -1,12 +1,10 @@
 package edu.upc.dsa.db;
 
-import java.io.IOException;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.security.spec.InvalidKeySpecException;
-import java.sql.Connection;
-import java.sql.SQLException;
 import java.util.Base64;
+import java.util.Locale;
 
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
@@ -14,8 +12,10 @@ import javax.crypto.spec.PBEKeySpec;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import edu.upc.dsa.domain.models.Jugador;
+
 /**
- * Guarda en MariaDB los jugadores que se registran por la API (issue #50).
+ * Registro y login contra MariaDB (issues #50 y #57). Los datos los guarda {@link UsuarioDAO} con el ORM.
  *
  * Es "best effort": si no hay db.properties o la BD no responde, solo se escribe un aviso
  * en el log y el registro sigue funcionando en memoria como antes. Así los tests y las
@@ -42,48 +42,77 @@ public final class RegistroBD {
         return Boolean.parseBoolean(System.getProperty(PROPIEDAD_ACTIVO, "true"));
     }
 
-    /**
-     * Inserta el jugador en la tabla usuarios con el mismo id (UUID) que tiene en memoria.
-     * @return true si se ha guardado; false si la BD no está o ha fallado (nunca lanza excepción).
-     */
-    public static boolean guardarJugador(String id, String usuario, String password) {
+    /** Guarda un jugador recién registrado. Devuelve false si la BD no está o ha fallado. */
+    public static boolean guardarJugador(Jugador jugador) {
         if (!activo()) return false;
-        try (Connection conn = ConexionBD.getConnection()) {
-            new UsuarioDAO().insertarUsuario(conn, id, usuario, null, hashPassword(password));
-            LOGGER.info("Jugador {} guardado en MariaDB", id);
+        try {
+            new UsuarioDAO().guardar(conHash(jugador));
+            LOGGER.info("Jugador {} guardado en MariaDB", jugador.getIdJugador());
             return true;
-        } catch (IOException | SQLException e) {
-            LOGGER.warn("No se ha guardado el jugador {} en la BD (sigue registrado en memoria): {}", id, e.getMessage());
+        } catch (Exception e) {
+            LOGGER.warn("No se ha guardado el jugador {} en la BD (sigue en memoria): {}", jugador.getIdJugador(), e.getMessage());
             return false;
         }
     }
 
-    /** Guarda en la BD el cambio de nombre y/o contraseña (null = no cambia). Nunca lanza excepción. */
-    public static boolean actualizarJugador(String id, String nombre, String password) {
-        if (!activo() || (nombre == null && password == null)) return false;
-        try (Connection conn = ConexionBD.getConnection()) {
-            int filas = new UsuarioDAO().actualizarUsuario(conn, id, nombre,
-                    password == null ? null : hashPassword(password));
-            if (filas == 0) LOGGER.warn("El jugador {} no está en la tabla usuarios: no se ha actualizado", id);
-            else LOGGER.info("Jugador {} actualizado en MariaDB", id);
-            return filas > 0;
-        } catch (IOException | SQLException e) {
-            LOGGER.warn("No se ha actualizado el jugador {} en la BD: {}", id, e.getMessage());
+    /** Para no registrar dos veces el mismo usuario aunque se haya reiniciado el servidor. */
+    public static boolean existeUsuario(String usuario) {
+        return buscar(usuario) != null;
+    }
+
+    /**
+     * Login contra la BD (issue #57): busca el usuario y compara la contraseña con el hash guardado.
+     * Devuelve el jugador, o null si no existe, la contraseña está mal o no hay BD.
+     */
+    public static Jugador login(String usuario, String password) {
+        Jugador jugador = buscar(usuario);
+        if (jugador == null || password == null || !comprobarPassword(password, jugador.getPassword())) return null;
+        jugador.setPassword(password); // en memoria se trabaja con la contraseña, no con el hash
+        return jugador;
+    }
+
+    /** Guarda los cambios de un jugador registrado. Devuelve false si la BD no está o ha fallado. */
+    public static boolean actualizarJugador(Jugador jugador) {
+        if (!activo() || jugador.getUsuario() == null) return false; // sin usuario no está en la BD
+        try {
+            new UsuarioDAO().actualizar(conHash(jugador));
+            return true;
+        } catch (Exception e) {
+            LOGGER.warn("No se ha actualizado el jugador {} en la BD: {}", jugador.getIdJugador(), e.getMessage());
             return false;
         }
     }
 
-    /** Borra el jugador de la BD. Nunca lanza excepción. */
+    /** Borra el jugador. Devuelve false si no estaba, o si la BD no está o ha fallado. */
     public static boolean eliminarJugador(String id) {
         if (!activo()) return false;
-        try (Connection conn = ConexionBD.getConnection()) {
-            int filas = new UsuarioDAO().eliminarUsuario(conn, id);
-            if (filas > 0) LOGGER.info("Jugador {} borrado de MariaDB", id);
-            return filas > 0;
-        } catch (IOException | SQLException e) {
+        try {
+            UsuarioDAO dao = new UsuarioDAO();
+            Jugador jugador = dao.buscarPorId(id);
+            if (jugador == null) return false;
+            dao.eliminar(jugador);
+            return true;
+        } catch (Exception e) {
             LOGGER.warn("No se ha borrado el jugador {} de la BD: {}", id, e.getMessage());
             return false;
         }
+    }
+
+    private static Jugador buscar(String usuario) {
+        if (!activo() || usuario == null) return null;
+        try {
+            return new UsuarioDAO().buscarPorUsuario(usuario.trim().toLowerCase(Locale.ROOT));
+        } catch (Exception e) {
+            LOGGER.warn("No se puede consultar la BD (se usa la memoria): {}", e.getMessage());
+            return null;
+        }
+    }
+
+    /** Copia del jugador con el hash en lugar de la contraseña: es lo que se guarda en la BD. */
+    private static Jugador conHash(Jugador jugador) {
+        Jugador copia = new Jugador(jugador);
+        copia.setPassword(hashPassword(jugador.getPassword()));
+        return copia;
     }
 
     /** Formato: pbkdf2$iteraciones$salBase64$hashBase64 */

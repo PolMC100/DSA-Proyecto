@@ -61,6 +61,13 @@ public class JuegoManagerImpl implements JuegoManager {
         return new Jugador(jugador);
     }
 
+    @Override
+    public synchronized void cargarJugador(Jugador jugador) {
+        if (buscarJugadorPorUsuario(jugador.getUsuario()) == null) {
+            jugadores.putIfAbsent(jugador.getIdJugador(), new Jugador(jugador));
+        }
+    }
+
     private Jugador buscarJugadorPorUsuario(String usuario) {
         return jugadores.values().stream().filter(jugador -> usuario.equals(jugador.getUsuario())).findFirst().orElse(null);
     }

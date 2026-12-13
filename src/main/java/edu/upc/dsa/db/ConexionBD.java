@@ -13,15 +13,17 @@ import java.util.Properties;
  */
 public final class ConexionBD {
 
-    private static final String FICHERO = "/db.properties";
+    /** Los tests ponen aquí otro fichero para usar una BD en memoria en vez de MariaDB. */
+    public static final String PROPIEDAD_FICHERO = "dsa.bd.fichero";
 
     private ConexionBD() { }
 
     /** Lee db.url, db.user y db.password del fichero de configuración. */
     public static Properties cargarConfiguracion() throws IOException {
-        try (InputStream in = ConexionBD.class.getResourceAsStream(FICHERO)) {
+        String fichero = System.getProperty(PROPIEDAD_FICHERO, "/db.properties");
+        try (InputStream in = ConexionBD.class.getResourceAsStream(fichero)) {
             if (in == null) {
-                throw new IOException("No se encuentra " + FICHERO
+                throw new IOException("No se encuentra " + fichero
                         + ": copia db.properties.example como db.properties y pon tus datos.");
             }
             Properties p = new Properties();

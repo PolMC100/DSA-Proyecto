@@ -1,39 +1,38 @@
 package edu.upc.dsa.orm;
 
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
 
 /**
- * Sesión del ORM: guarda, lee, actualiza y borra objetos en la BD sin escribir SQL a mano.
- *
- * Es la misma idea que explica el profesor: el DAO no conoce el SQL, solo llama a
- * {@code session.save(partida)} y la sesión monta la sentencia con {@link QueryHelper}
- * y lee/escribe los atributos con {@link ObjectHelper}.
- *
- * Se abre con {@link FactorySession#openSession()} y se cierra al acabar
- * (es AutoCloseable, así que se puede usar en un try-with-resources).
+ * Guarda y lee cualquier objeto de la BD sin escribir SQL (issue #56).
+ * Hay que cerrarla siempre, en un finally:
+ * <pre>
+ * Session session = null;
+ * try {
+ *     session = FactorySession.openSession();
+ *     session.save(jugador);
+ * } finally {
+ *     if (session != null) session.close();
+ * }
+ * </pre>
  */
 public interface Session extends AutoCloseable {
 
-    /** INSERT del objeto: una fila con un valor por atributo. */
-    void save(Object entity);
+    void save(Object objeto) throws Exception;
 
-    /** UPDATE de todos los atributos menos el id, buscando la fila por el id (primer atributo). */
-    void update(Object entity);
+    /** Devuelve null si no hay ninguna fila con ese id. */
+    <T> T get(Class<T> clase, Object id) throws Exception;
 
-    /** DELETE de la fila cuyo id es el del objeto. */
-    void delete(Object entity);
+    void update(Object objeto) throws Exception;
 
-    /** SELECT por id. Devuelve null si no hay ninguna fila con ese id. */
-    <T> T get(Class<T> clase, Object id);
+    void delete(Object objeto) throws Exception;
 
-    /** SELECT de todas las filas de la tabla de la clase. */
-    <T> List<T> findAll(Class<T> clase);
+    <T> List<T> findAll(Class<T> clase) throws Exception;
 
-    /** SELECT con condiciones "columna = valor" unidas con AND, p. ej. {idPartida: "abc"}. */
-    <T> List<T> findAll(Class<T> clase, Map<String, Object> condiciones);
+    /** Solo las filas que cumplen las condiciones. Ejemplo: Map.of("usuario", "pepito") */
+    <T> List<T> findAll(Class<T> clase, Map<String, Object> condiciones) throws Exception;
 
-    /** Cierra la conexión con la BD. */
     @Override
-    void close();
+    void close() throws SQLException;
 }

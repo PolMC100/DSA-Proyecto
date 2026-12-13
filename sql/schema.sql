@@ -18,19 +18,23 @@ FLUSH PRIVILEGES;
 
 USE dsa;
 
--- Tabla de usuarios registrados.
--- id: UUID generado en Java (36 caracteres). No usamos un entero autoincremental
---     porque el profesor avisó de que los ids correlativos (1, 2, 3...) son predecibles.
--- email: opcional (el registro de la app solo pide usuario y contraseña), pero único si se pone.
+-- Usuarios registrados (issue #57). La usa el ORM, así que se llama igual que la clase
+-- Jugador y tiene una columna por atributo, con el mismo nombre.
+-- idJugador: UUID generado en Java; no es 1, 2, 3... porque esos ids son predecibles.
+-- usuario: nombre para el login, en minúsculas y único.
 -- password: hash PBKDF2 con sal, nunca la contraseña en claro.
-CREATE TABLE IF NOT EXISTS usuarios (
-  id              VARCHAR(64)  NOT NULL,
-  nombre          VARCHAR(100) NOT NULL,
-  email           VARCHAR(150) NULL,
-  password        VARCHAR(255) NOT NULL,
-  fecha_registro  TIMESTAMP    NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_usuarios_email (email)
+CREATE TABLE IF NOT EXISTS Jugador (
+  idJugador    VARCHAR(64)  NOT NULL,
+  nombre       VARCHAR(100) NOT NULL,
+  usuario      VARCHAR(30)  NOT NULL,
+  password     VARCHAR(255) NOT NULL,
+  bot          BOOLEAN      NOT NULL DEFAULT FALSE,
+  vida         INT          NOT NULL DEFAULT 100,
+  experiencia  INT          NOT NULL DEFAULT 0,
+  nivel        INT          NOT NULL DEFAULT 1,
+  creditos     INT          NOT NULL DEFAULT 0,
+  PRIMARY KEY (idJugador),
+  UNIQUE KEY uk_jugador_usuario (usuario)
 ) ENGINE = InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -53,7 +57,7 @@ CREATE TABLE IF NOT EXISTS Partida (
 
 -- Marcador de cada partida: una fila por participante (humano o bot).
 -- La clave es (idPartida, idJugador): el mismo jugador tiene una fila por partida.
--- No hay clave ajena a usuarios porque los bots ("bot-1"...) no son usuarios.
+-- No hay clave ajena a Jugador porque los bots ("bot-1"...) no son usuarios.
 CREATE TABLE IF NOT EXISTS ResultadoJugador (
   idJugador        VARCHAR(64) NOT NULL,
   idPartida        VARCHAR(64) NOT NULL,

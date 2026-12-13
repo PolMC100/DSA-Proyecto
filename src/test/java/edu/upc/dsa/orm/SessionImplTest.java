@@ -4,21 +4,22 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 import org.junit.After;
-import org.junit.Assume;
 import org.junit.Before;
 import org.junit.Test;
 
+import edu.upc.dsa.db.BDEnMemoria;
 import edu.upc.dsa.domain.models.Partida;
 import edu.upc.dsa.domain.models.ResultadoJugador;
 
 /**
- * Prueba del ORM contra MariaDB con las tablas Partida y ResultadoJugador de sql/schema.sql.
- * Si no hay db.properties o la BD no responde, los tests se saltan (no fallan).
+ * Prueba del ORM con las tablas Partida y ResultadoJugador de sql/schema.sql.
+ * Usa una BD en memoria, así que no hace falta MariaDB.
  */
 public class SessionImplTest {
 
@@ -26,25 +27,20 @@ public class SessionImplTest {
     private String id;
 
     @Before
-    public void abrir() {
-        try {
-            session = FactorySession.openSession();
-        } catch (OrmException e) {
-            Assume.assumeNoException("Sin acceso a la BD, se salta el test: " + e.getMessage(), e);
-        }
+    public void abrir() throws Exception {
+        BDEnMemoria.activar();
+        session = FactorySession.openSession();
         id = UUID.randomUUID().toString();
     }
 
     @After
-    public void cerrar() {
-        if (session == null) return;
-        Partida p = new Partida(id, "x");
-        session.delete(p); // ON DELETE CASCADE borra también sus resultados
+    public void cerrar() throws Exception {
         session.close();
+        BDEnMemoria.desactivar();
     }
 
     @Test
-    public void guardarYLeerUnaPartidaSinEscribirSql() {
+    public void guardarYLeerUnaPartidaSinEscribirSql() throws Exception {
         Partida p = new Partida(id, "jugador-1");
         p.setEstado(Partida.Estado.FINALIZADA);
         p.setInicioMillis(1_000L);
@@ -59,7 +55,7 @@ public class SessionImplTest {
     }
 
     @Test
-    public void actualizarYBorrar() {
+    public void actualizarYBorrar() throws Exception {
         Partida p = new Partida(id, "jugador-1");
         session.save(p);
         p.setEstado(Partida.Estado.EN_CURSO);
@@ -73,7 +69,7 @@ public class SessionImplTest {
     }
 
     @Test
-    public void findAllConCondiciones() {
+    public void findAllConCondiciones() throws Exception {
         session.save(new Partida(id, "jugador-1"));
         ResultadoJugador humano = new ResultadoJugador("jugador-1", id);
         humano.setBajas(2);
@@ -87,8 +83,8 @@ public class SessionImplTest {
         assertTrue(session.findAll(Partida.class).stream().anyMatch(p -> p.getId().equals(id)));
     }
 
-    @Test(expected = OrmException.class)
-    public void guardarDosVecesElMismoIdDaError() {
+    @Test(expected = SQLException.class)
+    public void guardarDosVecesElMismoIdDaError() throws Exception {
         session.save(new Partida(id, "jugador-1"));
         session.save(new Partida(id, "jugador-1")); // clave primaria repetida
     }

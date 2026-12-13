@@ -14,7 +14,8 @@ import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MediaType;
 
 import org.glassfish.grizzly.http.server.HttpServer;
-import org.junit.Assume;
+import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 
 import edu.upc.dsa.Main;
@@ -22,15 +23,18 @@ import edu.upc.dsa.domain.models.Jugador;
 import edu.upc.dsa.domain.models.Partida;
 import edu.upc.dsa.domain.models.ResultadoJugador;
 import edu.upc.dsa.domain.repository.JuegoManagerImpl;
-import edu.upc.dsa.orm.FactorySession;
-import edu.upc.dsa.orm.OrmException;
-import edu.upc.dsa.orm.Session;
 
 /**
- * Al terminar una partida, se guarda en MariaDB con el ORM (tablas Partida y ResultadoJugador)
- * y GET /bd/partidas la devuelve. Si no hay BD, el test de integración se salta.
+ * Al terminar una partida, se guarda en la BD con el ORM (tablas Partida y ResultadoJugador)
+ * y GET /bd/partidas la devuelve. Usa una BD en memoria, sin MariaDB.
  */
 public class PartidaBDTest {
+
+    @Before
+    public void activarBD() throws Exception { BDEnMemoria.activar(); }
+
+    @After
+    public void desactivarBD() { BDEnMemoria.desactivar(); }
 
     @Test
     public void desactivadoNoGuardaNada() {
@@ -44,8 +48,7 @@ public class PartidaBDTest {
     }
 
     @Test
-    public void alFinalizarLaPartidaSeGuardaEnMariaDB() {
-        comprobarBdOSaltar();
+    public void alFinalizarLaPartidaSeGuardaEnLaBD() throws Exception {
         String antes = System.getProperty(PartidaBD.PROPIEDAD_ACTIVO);
         System.setProperty(PartidaBD.PROPIEDAD_ACTIVO, "true");
         AtomicLong reloj = new AtomicLong(1_000_000L);
@@ -73,13 +76,11 @@ public class PartidaBDTest {
             assertEquals(1_060_000L, guardada.getFinMillis());
         } finally {
             restaurar(antes);
-            borrar(id);
         }
     }
 
     @Test
     public void getBdPartidasDevuelveLasGuardadas() throws Exception {
-        comprobarBdOSaltar();
         String antes = System.getProperty(PartidaBD.PROPIEDAD_ACTIVO);
         System.setProperty(PartidaBD.PROPIEDAD_ACTIVO, "true");
         JuegoManagerImpl manager = JuegoManagerImpl.getInstance();
@@ -108,22 +109,6 @@ public class PartidaBDTest {
             Main.stopServer(server);
             manager.limpiar();
             restaurar(antes);
-            borrar(id);
-        }
-    }
-
-    private static void comprobarBdOSaltar() {
-        try (Session session = FactorySession.openSession()) {
-            session.findAll(Partida.class);
-        } catch (OrmException e) {
-            Assume.assumeNoException("Sin acceso a la BD, se salta el test: " + e.getMessage(), e);
-        }
-    }
-
-    private static void borrar(String id) {
-        if (id == null) return;
-        try (Session session = FactorySession.openSession()) {
-            session.delete(new Partida(id, "x")); // ON DELETE CASCADE borra sus resultados
         }
     }
 
