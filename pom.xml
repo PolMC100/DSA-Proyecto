@@ -84,6 +84,13 @@
             <version>4.13.2</version>
             <scope>test</scope>
         </dependency>
+        <!-- BD en memoria para probar el ORM sin instalar MariaDB (solo en los tests). -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <version>2.4.240</version>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>org.glassfish.jersey.core</groupId>
             <artifactId>jersey-client</artifactId>
@@ -107,9 +114,11 @@
                 <version>3.5.4</version>
                 <configuration>
                     <!-- Los tests registran muchos jugadores: no los guardamos en MariaDB
-                         (salvo RegistroBDTest, que lo activa y borra lo que crea). -->
+                         (salvo RegistroBDTest, que lo activa y borra lo que crea).
+                         Tampoco las partidas (salvo PartidaBDTest). -->
                     <systemPropertyVariables>
                         <dsa.bd.registro>false</dsa.bd.registro>
+                        <dsa.bd.partidas>false</dsa.bd.partidas>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>

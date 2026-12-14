@@ -1,5 +1,6 @@
 package edu.upc.dsa.domain.repository;
 
+import edu.upc.dsa.db.PartidaBD;
 import edu.upc.dsa.domain.models.*;
 import edu.upc.dsa.domain.models.Inventario.Comprable;
 import edu.upc.dsa.domain.models.Partida.Estado;
@@ -58,6 +59,13 @@ public class JuegoManagerImpl implements JuegoManager {
             throw new SecurityException("Usuario o contraseña incorrectos");
         }
         return new Jugador(jugador);
+    }
+
+    @Override
+    public synchronized void cargarJugador(Jugador jugador) {
+        if (buscarJugadorPorUsuario(jugador.getUsuario()) == null) {
+            jugadores.putIfAbsent(jugador.getIdJugador(), new Jugador(jugador));
+        }
     }
 
     private Jugador buscarJugadorPorUsuario(String usuario) {
@@ -454,6 +462,8 @@ public class JuegoManagerImpl implements JuegoManager {
         } catch (IllegalArgumentException | NoSuchElementException | ArithmeticException e) {
             LOGGER.warn("Recompensas pendientes de {}: {}", partida.getId(), e.getMessage());
         }
+        // La partida ya no cambia: se guarda en MariaDB con el ORM (si no hay BD, sigue en memoria).
+        PartidaBD.guardarPartida(new Partida(partida), new Scoreboard(marcadores.get(partida.getId())).getClasificacion());
     }
 
     private void actualizarTiempo(Partida partida) {
