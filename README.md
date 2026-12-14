@@ -2,6 +2,27 @@
 
 Proyecto Java 25 con Maven, Jersey y Grizzly, documentación Swagger, trazas Log4j2 y pruebas JUnit.
 
+## Segundo mínimo - EJ2 (Franklin): consultar los miembros del equipo
+
+### Qué está implementado
+- Ruta dummy `GET /dsaApp/user/{id}/team` en `TeamService` (sin base de datos). Escribe por consola `Peticion GET /user/{id}/team recibida` y devuelve un equipo fijo:
+  ```json
+  {"team":"porxinos","members":[
+    {"name":"Juan","avatar":"https://cdn.pixabay.com/photo/2017/07/11/15/51/kermit-2493979_1280.png","points":250},
+    {"name":"Palomo","avatar":"https://cdn.pixabay.com/photo/2017/07/11/15/51/kermit-2493979_1280.png","points":200}]}
+  ```
+- Clases `Team` (`team`, `members`) y `Member` (`name`, `avatar`, `points`) en `domain/models`.
+- La ruta aparece en Swagger, en el grupo `user`.
+- La parte Android (pantalla "Mi equipo") está en el repo DSAShooterAndroid, rama `franklin/minimo2`.
+
+### Qué funciona
+- Compila con `mvn compile`.
+- Con `mvn exec:java`, `GET http://localhost:8080/dsaApp/user/7/team` responde 200 con el JSON de arriba y el mensaje sale por consola.
+
+### Qué queda pendiente
+- El equipo es siempre el mismo para cualquier `id`: el enunciado pide una ruta dummy, así que no hay tabla de equipos en la base de datos.
+- La ruta todavía no está desplegada en dsa6.
+
 ## Compilación, pruebas y ejecución
 
 Requiere JDK 25 o superior y Maven. En IntelliJ IDEA, abrir `pom.xml` como proyecto Maven.
