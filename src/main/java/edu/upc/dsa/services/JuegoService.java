@@ -257,7 +257,22 @@ public class JuegoService {
         return manager.getScoreboard(id);
     }
 
+    @POST
+    @Path("question")
+    public Response enviarConsulta(Question consulta) {
+        System.out.println("Consulta recibida: " + consulta.date + " | " + consulta.title
+                + " | " + consulta.message + " | " + consulta.sender);
+        return Response.status(201).build();
+    }
+
     // Los cuerpos y vistas pequeños se agrupan aquí; no tienen lógica de negocio.
+    public static class Question {
+        public String date;
+        public String title;
+        public String message;
+        public String sender;
+    }
+
     @ApiModel(description = "Usuario y contrasña para registro o login")
     public static class Credenciales {
         @ApiModelProperty(example = "jugador1", required= true)
