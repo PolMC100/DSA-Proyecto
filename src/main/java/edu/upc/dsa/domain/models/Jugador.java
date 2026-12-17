@@ -113,8 +113,8 @@ public class Jugador {
     public List<Insignia> getInsignias() {
         //INSIGNIAS DE EJEMPLO!
         if (insignias.isEmpty()){
-            Insignia insignia1 = new Insignia("badge1", "url1");
-            Insignia insignia2 = new Insignia("badge2", "url2");
+            Insignia insignia1 = new Insignia("badge1", "https://avatars.githubusercontent.com/u/327376214?v=4&size=64");
+            Insignia insignia2 = new Insignia("badge2", "https://avatars.githubusercontent.com/u/119286166?s=60&v=4");
             addInsignia(insignia1);
             addInsignia(insignia2);
         }
