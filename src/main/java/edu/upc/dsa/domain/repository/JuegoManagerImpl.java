@@ -24,6 +24,7 @@ public class JuegoManagerImpl implements JuegoManager {
     private final Map<String, Partida> partidas = new HashMap<>();
     private final Map<String, Scoreboard> marcadores = new HashMap<>();
     private final Map<String, Set<String>> recompensasPagadas = new HashMap<>();
+    private final List<Report> reports = new ArrayList<>();
     private final LongSupplier reloj;
     private int experienciaPorNivel = 100;
 
@@ -502,6 +503,7 @@ public class JuegoManagerImpl implements JuegoManager {
         partidas.clear();
         marcadores.clear();
         recompensasPagadas.clear();
+        reports.clear();
         experienciaPorNivel = 100;
         cargarCatalogoInicial();
     }
@@ -512,5 +514,14 @@ public class JuegoManagerImpl implements JuegoManager {
         sumarExperienciaYCreditos(tester.getIdJugador(), 500, 20000);
         registrarJugador("invitado", "Tester123!"); // Segundo usuario de prueba
         crearPartida(tester.getIdJugador(), 3);
+        //denuncias de prueva
+        reports.add(new Report("02/12/2026", "Insultos en partida", "Un jugador insulta por el chat", tester.getIdJugador()));
+        reports.add(new Report("10/12/2026", "Uso de trampas", "Un bot no recibe bajas", tester.getIdJugador()));
+        reports.add(new Report("15/12/2026", "Nombre ofensivo", "Hay un usuario con un nombre ofensivo", tester.getIdJugador()));
+    }
+
+    @Override
+    public synchronized List<Report> getReports() {
+        return new ArrayList<>(reports);
     }
 }
