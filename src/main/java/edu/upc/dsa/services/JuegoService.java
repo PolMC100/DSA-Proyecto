@@ -6,6 +6,8 @@ import edu.upc.dsa.domain.models.Partida.Estado;
 import edu.upc.dsa.domain.repository.JuegoManager;
 import edu.upc.dsa.domain.repository.JuegoManagerImpl;
 import io.swagger.annotations.*;
+import io.swagger.models.auth.In;
+
 import javax.ws.rs.*;
 import javax.ws.rs.core.GenericEntity;
 import javax.ws.rs.core.MediaType;
@@ -88,6 +90,24 @@ public class JuegoService {
     @ApiOperation(value = "Consultar perfil y progresión", response = Perfil.class)
     @ApiResponses({@ApiResponse(code = 200, message = "Inventario del jugador"), @ApiResponse(code = 400, message = "Identificador inválido"), @ApiResponse(code = 404, message = "Jugador inexistente")})
     public Perfil getJugador(@PathParam("id") String id) { return Perfil.from(manager.getJugador(id)); }
+
+
+    @GET
+    @Path("jugadores/{id}/insignias")
+    @ApiOperation(value = "Consultar insignias de un jugador", response = Insignia.class, responseContainer = "List")
+    @ApiResponses({
+            @ApiResponse(code = 200, message = "Insignias del jugador"),
+            @ApiResponse(code = 404, message = "Jugador inexistente")
+    })
+    public Response getInsignias(@PathParam("id") String id) {
+        Jugador jugador = manager.getJugador(id);
+        if (jugador == null) {
+            throw new NotFoundException();
+        }
+
+        List<Insignia> insignias = jugador.getInsignias();
+        return Response.ok(new GenericEntity<List<Insignia>>(insignias) { }).build();
+    }
 
     @PUT
     @Path("jugadores/{id}")

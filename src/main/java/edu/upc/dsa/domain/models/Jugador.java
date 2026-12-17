@@ -1,6 +1,8 @@
 package edu.upc.dsa.domain.models;
 
 import javax.xml.bind.annotation.XmlTransient;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Jugador {
     private String idJugador;
@@ -13,14 +15,16 @@ public class Jugador {
     private int experiencia;
     private int nivel;
     private int creditos;
+    private List<Insignia> insignias = new ArrayList<>();
 
     private Inventario inventario;
 
     public Jugador() {
         this.vida = 100; // Valor inicial provisional, pendiente de acordar con el equipo.
         this.nivel = 1;
-        this.creditos = 0;
+        this.creditos = 10000;
         this.inventario = new Inventario();
+        this.insignias = new ArrayList<Insignia>();
     }
 
     public Jugador(String idJugador, String nombre, boolean bot) {
@@ -98,4 +102,21 @@ public class Jugador {
                 + ", vida=" + vida + ", experiencia=" + experiencia + ", nivel=" + nivel
                 + ", creditos=" + creditos + "]";
     }
+
+    public void addInsignia(Insignia insignia) {
+        if (insignias == null){
+            insignias = new ArrayList<>();
+        }
+        this.insignias.add(insignia);
+    }
+
+    public List<Insignia> getInsignias() {
+        //INSIGNIAS DE EJEMPLO!
+        if (insignias.isEmpty()){
+            Insignia insignia1 = new Insignia("badge1", "url1");
+            Insignia insignia2 = new Insignia("badge2", "url2");
+            addInsignia(insignia1);
+            addInsignia(insignia2);
+        }
+        return this.insignias; }
 }

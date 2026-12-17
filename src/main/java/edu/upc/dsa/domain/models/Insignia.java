@@ -1,0 +1,21 @@
+package edu.upc.dsa.domain.models;
+
+public class Insignia {
+    private String nombre;
+    private String url;
+
+    public Insignia(String nombre, String url) {
+        this.nombre = nombre;
+        this.url = url;
+    }
+
+    public Insignia(){
+
+    };
+
+    public String getNombre() { return nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+
+    public String getUrl() { return url; }
+    public void setUrl(String url) { this.url = url; }
+}
