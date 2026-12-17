@@ -1,14 +1,14 @@
 [
     {
-        "description": "Aquest vídeo mostra com fer una petició GET amb Retrofit i mostrar les dades en un RecyclerView",
+        "description": "Aquest video mostra com registrarse, i com entrar al joc:",
         "video": "https://www.youtube.com/watch?v=de8F4jwTbE8"
     },
     {
-        "description": "Aquest vídeo mostra com començar amb Retrofit i crear un client Android per a una API REST",
+        "description": "Aquest video mostra com comprar armes a la botiga:",
         "video": "https://www.youtube.com/watch?v=R4XU8yPzSx0"
     },
     {
-        "description": "Aquest vídeo mostra com crear un RecyclerView en Java a Android Studio pas a pas",
+        "description": "Aquest video mostra com pujar a la classificació:",
         "video": "https://www.youtube.com/watch?v=AT2BFEApCZ4"
     }
 ]
