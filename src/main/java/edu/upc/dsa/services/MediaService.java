@@ -32,9 +32,9 @@ public class MediaService {
 
         // Dades fixes (dummy), sense base de dades
         List<Video> videos = new LinkedList<>();
-        videos.add(new Video("https://youtu.be/dQw4w9WgXcQ", "Aquest video mostra com registrarse, i com entrar al joc:"));
-        videos.add(new Video("https://youtu.be/jNQXAC9IVRw", "Aquest video mostra com comprar armes a la botiga:"));
-        videos.add(new Video("https://youtu.be/9bZkp7q19f0", "Aquest video mostra com pujar a la classificació:"));
+        videos.add(new Video("https://www.youtube.com/watch?v=de8F4jwTbE8", "Aquest video mostra com registrarse, i com entrar al joc:"));
+        videos.add(new Video("https://www.youtube.com/watch?v=R4XU8yPzSx0", "Aquest video mostra com comprar armes a la botiga:"));
+        videos.add(new Video("https://www.youtube.com/watch?v=AT2BFEApCZ4", "Aquest video mostra com pujar a la classificació:"));
 
         GenericEntity<List<Video>> entity = new GenericEntity<List<Video>>(videos) {};
         // 200 = OK, és un GET que només llegeix (201 seria per crear, amb POST)
