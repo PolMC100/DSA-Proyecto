@@ -255,9 +255,7 @@ public class JuegoService {
     public Scoreboard aplicarRecompensas(@PathParam("partidaId") String id) {
         manager.aplicarRecompensas(id);
         return manager.getScoreboard(id);
-
     }
-
 
     // Los cuerpos y vistas pequeños se agrupan aquí; no tienen lógica de negocio.
     @ApiModel(description = "Usuario y contrasña para registro o login")
